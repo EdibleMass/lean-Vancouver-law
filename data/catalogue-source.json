@@ -1,0 +1,13 @@
+{
+  "what": "City of Vancouver, 'Alphabetical List - Consolidated Bylaws' (page title 'By-Law Alpha Index')",
+  "how": "browser print-to-PDF of the City's page, supplied by the maintainer; vancouver.ca refuses requests from the cloud container this project was built in",
+  "page_url": null,
+  "page_url_note": "the print carries no URL; to be filled in by the maintainer",
+  "printed_at": "2026-12-10T11:01:04Z",
+  "sha256": "ee9918867d1905652a6312a5bc56dfd09ab12affbea0ec890e3a55404071bfe8",
+  "bytes": 100523,
+  "entries": 183,
+  "terms_of_use": "https://vancouver.ca/your-government/terms-of-use.aspx",
+  "copyright_line_on_page": "© 2026 City of Vancouver",
+  "legal_review": "pending"
+}
