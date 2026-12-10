@@ -1,0 +1,16 @@
+{
+  "documents": {
+    "a2aj-LEGISLATION-BC.parquet": {
+      "bytes": 26621161,
+      "cache": "src-data/huggingface.co/a2aj-LEGISLATION-BC.parquet",
+      "content_type": "",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "",
+      "retrieved_at": "2026-12-10T11:04:42Z",
+      "sha256": "076b7ccccf0eb93537c1f2d6e47e3031be1946f312e193962d46abc0fe24626d",
+      "url": "https://huggingface.co/datasets/a2aj/canadian-laws/resolve/9110c15533d23c564d9065db8014f8d8213d2c24/LEGISLATION-BC/train.parquet"
+    }
+  }
+}

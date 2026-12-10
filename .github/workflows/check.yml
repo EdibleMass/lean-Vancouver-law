@@ -18,7 +18,9 @@ jobs:
       - name: Axiom audit (no sorry, no native_decide, no axioms)
         run: lake env lean tools/AxiomAudit.lean
       - name: Generated Lean matches the committed structural data
-        run: python3 tools/gen_lean.py --check
+        run: |
+          python3 tools/gen_lean.py --check
+          python3 tools/catalogue.py --check
       - name: Script checks and tool tests (not proofs)
         run: python3 -m unittest discover -s tools -p 'test_*.py' -v
       # CI never contacts BC Laws or vancouver.ca. Raw sources are fetched by a
