@@ -1,0 +1,25 @@
+name: Verify
+on: [push, pull_request]
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Installs elan and the toolchain pinned in lean-toolchain, then runs `lake build`.
+      # Every generated theorem is checked by the Lean kernel in this step.
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+      - name: Axiom audit (no sorry, no native_decide, no axioms)
+        run: lake env lean tools/AxiomAudit.lean
+      - name: Generated Lean matches the committed structural data
+        run: python3 tools/gen_lean.py --check
+      - name: Script checks and tool tests (not proofs)
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+      # CI never contacts BC Laws or vancouver.ca. Raw sources are fetched by a
+      # person with tools/fetch.py and are not committed; see SOURCES.md.

@@ -1,0 +1,20 @@
+{
+  "id": "fixture-bylaw",
+  "module": "FixtureBylaw",
+  "title": "Fixture By-law (synthetic, not law) with a \"quote\" and a back\\slash",
+  "sections": [
+    {"ctx": "body", "label": "1", "repealed": false, "subs": []},
+    {"ctx": "body", "label": "1", "repealed": false, "subs": []},
+    {"ctx": "body", "label": "4.2", "repealed": false, "subs": ["(a)"]}
+  ],
+  "defs": [],
+  "refs": [
+    {"site": "1", "ctx": "body", "label": "4.2", "sub": "(a)"}
+  ],
+  "charter_refs": [
+    {"site": "preamble", "ctx": "body", "label": "2", "sub": "(2)"},
+    {"site": "1", "ctx": "body", "label": "2.1", "sub": ""},
+    {"site": "1", "ctx": "body", "label": "77", "sub": ""},
+    {"site": "4.2", "ctx": "body", "label": "3", "sub": "(z)"}
+  ]
+}

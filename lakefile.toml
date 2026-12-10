@@ -1,0 +1,6 @@
+name = "lean-vancouver-law"
+version = "0.1.0"
+defaultTargets = ["VancouverLaw"]
+
+[[lean_lib]]
+name = "VancouverLaw"

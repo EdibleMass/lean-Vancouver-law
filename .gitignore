@@ -1,0 +1,7 @@
+# Lean build output
+/.lake/
+# Raw downloads (statute XML, by-law PDFs). Never committed: see SOURCES.md.
+/src-data/
+# Python
+__pycache__/
+*.pyc

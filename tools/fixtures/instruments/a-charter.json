@@ -1,0 +1,25 @@
+{
+  "id": "fixture-charter",
+  "module": "FixtureCharter",
+  "is_charter": true,
+  "title": "Fixture Charter (synthetic, not law)",
+  "sections": [
+    {"ctx": "body", "label": "1", "repealed": false, "subs": []},
+    {"ctx": "body", "label": "2", "repealed": false, "subs": ["(1)", "(1)(a)", "(1)(b)", "(2)"]},
+    {"ctx": "body", "label": "2.1", "repealed": true, "subs": []},
+    {"ctx": "body", "label": "3", "repealed": false, "subs": ["(a)", "(b)"]},
+    {"ctx": "Schedule A", "label": "1", "repealed": false, "subs": []}
+  ],
+  "defs": [
+    {"term": "city", "site": "2", "scope": "instrument"},
+    {"term": "Council", "site": "2", "scope": "instrument"},
+    {"term": "city", "site": "3", "scope": "instrument"}
+  ],
+  "refs": [
+    {"site": "1", "ctx": "body", "label": "2", "sub": "(1)(a)"},
+    {"site": "3(a)", "ctx": "body", "label": "2.1", "sub": ""},
+    {"site": "3(b)", "ctx": "body", "label": "9", "sub": ""},
+    {"site": "2(2)", "ctx": "body", "label": "3", "sub": "(c)"},
+    {"site": "2(1)", "ctx": "Schedule A", "label": "1", "sub": ""}
+  ]
+}
