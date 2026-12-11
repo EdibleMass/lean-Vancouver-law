@@ -211,10 +211,13 @@ def civix_listing(dir_id, refresh=False):
 
 
 def charter(refresh=False):
-    """Walk statreg -> "-- V --" -> Vancouver Charter and fetch its XML.
+    """Walk statreg -> "-- V --" -> Vancouver Charter -> Act and fetch the whole-Act XML.
 
     The walk is by title, not by a remembered id, so that a renumbered
-    directory is noticed rather than silently missed.
+    directory is noticed rather than silently missed. BC Laws publishes the
+    Charter both as one document per Part and as a single whole-Act document;
+    only the whole-Act document is fetched (one request). The per-Part
+    documents are recorded in data/charter-listing.json and left alone.
     """
     root = civix_listing("statreg", refresh)
     letter = [e for e in root if e["kind"] == "dir" and e["title"].strip("- ").upper() == "V"]
@@ -225,17 +228,24 @@ def charter(refresh=False):
     if len(folder) != 1:
         sys.exit(f"expected one Vancouver Charter folder, found {[e['title'] for e in folder]}")
     entries = civix_listing(folder[0]["id"], refresh)
-    listing = {"folder": folder[0], "entries": entries, "sub": {}}
-    docs = [e for e in entries if e["kind"] == "document"]
-    for e in entries:
-        if e["kind"] == "dir" and e["title"] in ("Act", "Vancouver Charter"):
-            sub = civix_listing(e["id"], refresh)
-            listing["sub"][e["id"]] = sub
-            docs += [d for d in sub if d["kind"] == "document"]
-    for d in docs:
-        if d["ext"] == "xml":
-            fetch(f"{d['id']}.xml", f"{CIVIX}/document/id/complete/statreg/{d['id']}/xml",
-                  refresh, note=d["title"])
+    act_dir = [e for e in entries if e["kind"] == "dir" and e["title"] == "Act"]
+    if len(act_dir) != 1:
+        sys.exit(f"expected one 'Act' directory, found {[e['title'] for e in entries]}")
+    docs = civix_listing(act_dir[0]["id"], refresh)
+    whole = [d for d in docs if d["kind"] == "document" and d["ext"] == "xml"
+             and d["title"] == "Vancouver Charter"]
+    if len(whole) != 1:
+        sys.exit(f"expected one whole-Act XML document, found {[d['id'] for d in whole]}")
+    doc = whole[0]
+    doc_id = f"{doc['id']}.xml"
+    fetch(doc_id, f"{CIVIX}/document/id/complete/statreg/{doc['id']}/xml", refresh, note=doc["title"])
+    listing = {
+        "listed_at": load_manifest()["documents"][f"civix-listing-{act_dir[0]['id']}.xml"]["retrieved_at"],
+        "folder": folder[0],
+        "folder_entries": entries,
+        "act_documents": docs,
+        "whole_act_document": doc_id,
+    }
     out = os.path.join(ROOT, "data", "charter-listing.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump(listing, f, indent=2, ensure_ascii=False)

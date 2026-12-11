@@ -11,6 +11,79 @@
       "retrieved_at": "2026-12-10T11:04:42Z",
       "sha256": "076b7ccccf0eb93537c1f2d6e47e3031be1946f312e193962d46abc0fe24626d",
       "url": "https://huggingface.co/datasets/a2aj/canadian-laws/resolve/9110c15533d23c564d9065db8014f8d8213d2c24/LEGISLATION-BC/train.parquet"
+    },
+    "bclaws-licence.html": {
+      "bytes": 9457,
+      "cache": "src-data/www.bclaws.gov.bc.ca/bclaws-licence.html",
+      "content_type": "text/html",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "",
+      "retrieved_at": "2026-12-11T01:10:02Z",
+      "sha256": "719bcdacd9b56bee881d8b95ba350cad94e87e1c3f1e248a89ac57c15bbcdba2",
+      "url": "https://www.bclaws.gov.bc.ca/standards/Licence.html"
+    },
+    "civix-listing-1418513667.xml": {
+      "bytes": 8233,
+      "cache": "src-data/www.bclaws.gov.bc.ca/civix-listing-1418513667.xml",
+      "content_type": "text/xml",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "Fri, 11 Dec 2026 01:05:18 GMT",
+      "retrieved_at": "2026-12-11T01:05:18Z",
+      "sha256": "f0b64301a22dd4d24ab41240bb54855357c8d4a3052eb2cc62c09b3b7fc55a79",
+      "url": "https://www.bclaws.gov.bc.ca/civix/content/complete/statreg/1418513667/"
+    },
+    "civix-listing-98826564.xml": {
+      "bytes": 32421,
+      "cache": "src-data/www.bclaws.gov.bc.ca/civix-listing-98826564.xml",
+      "content_type": "text/xml",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "Fri, 11 Dec 2026 01:05:27 GMT",
+      "retrieved_at": "2026-12-11T01:05:27Z",
+      "sha256": "833527dddd2cb7903ff7357fb954999b9c5a4019ed5ef64a3d7db7fc04635327",
+      "url": "https://www.bclaws.gov.bc.ca/civix/content/complete/statreg/98826564/"
+    },
+    "civix-listing-statreg.xml": {
+      "bytes": 13764,
+      "cache": "src-data/www.bclaws.gov.bc.ca/civix-listing-statreg.xml",
+      "content_type": "text/xml",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "Fri, 11 Dec 2026 01:05:14 GMT",
+      "retrieved_at": "2026-12-11T01:05:14Z",
+      "sha256": "ac81ded671f555ea24476f11cdb2d42537844e75d17485cead7f03669160c790",
+      "url": "https://www.bclaws.gov.bc.ca/civix/content/complete/statreg/"
+    },
+    "civix-listing-vanch.xml": {
+      "bytes": 2920,
+      "cache": "src-data/www.bclaws.gov.bc.ca/civix-listing-vanch.xml",
+      "content_type": "text/xml",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "Fri, 11 Dec 2026 01:05:23 GMT",
+      "retrieved_at": "2026-12-11T01:05:23Z",
+      "sha256": "a7bea44325d7c962f9d66a66f5edd5b4ec9e3c79941c70ac96c6066e0981ed97",
+      "url": "https://www.bclaws.gov.bc.ca/civix/content/complete/statreg/vanch/"
+    },
+    "vanch_00_multi.xml": {
+      "bytes": 1843197,
+      "cache": "src-data/www.bclaws.gov.bc.ca/vanch_00_multi.xml",
+      "content_type": "text/xml",
+      "etag": "",
+      "how": "fetched by tools/fetch.py",
+      "http_status": 200,
+      "last_modified": "Fri, 11 Dec 2026 01:05:46 GMT",
+      "note": "Vancouver Charter",
+      "retrieved_at": "2026-12-11T01:05:47Z",
+      "sha256": "cf351fb00863da486615b26fc64ae004af784e0e0e4d90ceda20b9212d78ef1b",
+      "url": "https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/vanch_00_multi/xml"
     }
   }
 }

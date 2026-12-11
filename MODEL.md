@@ -1,0 +1,254 @@
+# Model
+
+What this project encodes, what the Lean kernel proves about it, and which
+code has to be trusted for the result to mean anything. Written so that a
+reader who wants to doubt a number knows where to look.
+
+## Three layers
+
+| Layer | What it is | Where | How far to believe it |
+|---|---|---|---|
+| **Kernel-proved** | Lean theorems about the encoded values, checked by the Lean kernel with no axioms | `VancouverLaw/`, summarised in `results/kernel/` and `results/faults/` | As far as the kernel. But each theorem is about the *encoded* values only. |
+| **Script checks** | Counts and lists a Python program printed | `results/script/` | As far as the program. Nothing is proved. |
+| **Trusted code** | The programs that turn a source file into the encoded values | `tools/parse_charter.py`, `tools/refs.py`, `tools/catalogue.py`, and the value-writing part of `tools/gen_lean.py` | A mistake here gives wrong values, which the kernel will then check faithfully. |
+
+No result moves up a layer. A count in `results/script/` is never quoted as
+proved, and a theorem is never quoted as saying something about the source.
+
+## The encoded values
+
+One instrument is three lists (`VancouverLaw/Basic.lean`):
+
+- **`Sec`** — a section: its context (`"body"`, or a schedule's name), its
+  number as printed (`"306"`, `"2.1"`, `"279AA"`), whether it is only a
+  bracketed note (`placeholder`), the subdivision paths printed under it
+  (`"(1)"`, `"(1)(a)"`, `"(1)(a)(ii)"`), and which of those paths are themselves
+  only a note (`dead`).
+- **`Ref`** — a cross-reference: where it sits, the section and subdivision it
+  cites, and three position numbers that tell the checker where to look.
+- **`Def`** — a defined term: the term, where it is defined, and the scope its
+  lead-in states.
+
+The words of the provisions are not encoded. This is an audit of structure:
+numbering, references, definitions. It does not model what the law requires.
+
+## What the kernel proves
+
+For each instrument, `tools/gen_lean.py` writes a Lean module whose theorems
+are all proved by `decide +kernel`: the kernel evaluates a Boolean check on
+the values and accepts only if it comes out `true`.
+
+| Theorem | Says | Meaning, by the soundness theorem in `Basic.lean` |
+|---|---|---|
+| `secs_count`, `subs_count`, `defs_count`, `placeholders_count`, `dead_count` | how many sections, subdivision paths and definitions are encoded, and how many sections and paths are only a note | — |
+| `resolved_count`, `noSection_count`, `noSub_count` | how long each of the three lists of references is | — |
+| `resolved_ok` | `allResolve table resolved = true` | every reference in `resolved` names a section in the list, and the subdivision it cites, if any, is printed under that section (`allResolve_sound`) |
+| `noSection_ok` | `allNoSection secs noSection = true` | for each such reference, **no** section in the whole list has the cited number (`allNoSection_sound`) |
+| `noSub_ok` | `allNoSub secs noSub = true` | the cited section is in the list, and no section with that number prints the cited subdivision (`allNoSub_sound`) |
+| `placeholderHits_eq` | the exact list of resolved references whose target is only a note | the target section is a placeholder, or the cited path is in `dead` (`hitsPlaceholder_sound`) |
+| `dupSections_eq` | the exact list of section numbers that occur more than once | an empty list means no two sections share context and number (`dupSections_nil_sound`) |
+| `dupSubs_eq` | the exact list of subdivision paths printed twice under one section | — |
+| `dupDefs_eq` | the exact list of terms defined twice with the same stated scope | — |
+
+The generator puts every recorded reference in exactly one of `resolved`,
+`noSection`, `noSub`. The length of each list is proved. That the three lists
+together are the references the parser recorded is a script check, not a
+theorem, and `results/kernel/` says so under `not_proved`.
+
+**A reference is never called dangling because a lookup missed.** Absence is
+proved by scanning the whole section list. Presence is proved at a position.
+
+### Why the generator's answers need no trust
+
+The generator works out the answers first: which list each reference belongs
+in, at what position its target sits, which paths repeat. It writes those
+answers into the theorem statements. The kernel then evaluates the checks
+itself. A wrong answer makes a theorem false and the build fail.
+
+`tools/test_gen_lean.py` shows this on synthetic instruments. It tampers with
+the generated Lean eleven ways (a wrong position, a missing section moved into
+`resolved`, a resolvable reference listed as missing, an omitted repeat, a
+false uniqueness claim, and so on) and confirms the build fails each time.
+
+### How large checks are kept small
+
+The Charter has 908 section numbers and 2,186 recorded references. Done
+naively, the checks exhaust memory inside the kernel. Three devices keep them
+cheap. None of them is taken on trust.
+
+1. **Blocks and positions.** Sections are stored in blocks of 150. A resolved
+   reference carries the block, the place in the block, and the place of its
+   subdivision. The kernel does one lookup and compares what it finds with what
+   the reference cites. A wrong position can only make the check fail.
+2. **Numbers before strings.** Comparing two strings is slow in the kernel.
+   Where one label is compared against many, a number computed from each label
+   is compared first and the strings only when the numbers agree. The kernel
+   computes the numbers from the strings inside the same check, and the
+   soundness theorems are stated about the strings alone.
+3. **Uniqueness in one pass.** Comparing every section with every other is 412
+   thousand comparisons. Section numbers start with a whole number, and in the
+   Charter those never go down (`279C` is followed by `279AA`, but nothing
+   numbered 278 follows). Where that holds, `grouped` checks uniqueness in one
+   pass by comparing each section only with its neighbours that start with the
+   same number, and `grouped_sound` proves that this is enough. Where it does
+   not hold (a schedule that restarts at 1), the generator states the pairwise
+   check instead. Which one was used is recorded in `results/kernel/`.
+
+The Charter module builds in about 35 seconds and 3.2 GB.
+
+## Trusted code: the register
+
+Everything below is a decision made by a program, not proved, that a result
+depends on.
+
+### `tools/parse_charter.py` — the Charter XML into values
+
+**Taken from the source's own tags.** Little room for error.
+
+- Sections, subsections, paragraphs, subparagraphs and clauses, and their
+  printed numbers.
+- Defined terms (`in:term`) and the provision each sits in.
+- Which names are titles of other instruments (`bcl:link`, `in:doc`).
+
+**Read out of the words.** Patterns; they can be wrong and can miss things.
+
+- *References to the Charter's own provisions.* The source does not tag them.
+  See `tools/refs.py` below.
+- *Whether a provision is only a note.* Its text must be nothing but one or
+  more bracketed notes beginning `[Repealed` or `[Not in force`.
+- *The scope of a definition.* From the lead-in above it: "In this Act",
+  "In this Part", "In this Division", "In this section". Any other lead-in is
+  kept word for word with its location, so two definitions are only said to
+  share a scope when the text gives the same scope in the same place.
+
+**Interpretation added by the parser.** These go beyond what is printed.
+
+- *Combined repeal entries are written out.* `55-65. [Repealed …]` becomes
+  eleven placeholder sections, 55 to 65. The whole numbers between the printed
+  ends are **inferred**: 66 of the 908 section numbers are of this kind, each
+  marked `inferred` in the data. Numbers with letters or decimals that may once
+  have stood inside such a range cannot be recovered and are not produced. An
+  entry `266-267A.` gives 266, 267 and 267A.
+- *Combined subdivision entries* such as `(4) to (12) [Repealed …]` are written
+  out the same way (7 entries).
+- *The items of a definition are not subdivisions of the section.* In "owner
+  means (a) …, or (b) …", the items (a) and (b) belong to the definition;
+  "section 2 (a)" names nothing. They are not encoded as paths. A reference
+  that cites such a path is reported as `no_subdivision`, with a note saying
+  the path sits inside a definition.
+- *An item with no number* is read as part of its parent (5 items).
+- *A lead-in can hand its list to another Act.* After "The following provisions
+  of the Local Government Act apply:", the items "section 14", "section 20" are
+  read as that Act's sections, not the Charter's, unless an item says "of this
+  Act".
+
+**Not read at all.**
+
+- The four tables.
+- Historical notes (`bcl:hnote`), marginal notes and headings.
+- The preamble and the editorial note at the end.
+- The bracketed descriptions after citations (`in:desc`). They are editorial.
+
+**Stops rather than guesses.** An element the parser does not know, a section
+number it cannot read, a combined number on a provision that is not a note, a
+`DOCTYPE`: each ends the run with an error. The parser also refuses a cached
+file whose SHA-256 differs from the manifest.
+
+### `tools/refs.py` — citations in running text
+
+This is the largest piece of trusted code and the likeliest place for a wrong
+result.
+
+**Forms read:** `section 138 (1) (c)`; lists and ranges (`sections 7 (1), 8 and
+9 (2)`, `sections 10 to 12`); bare siblings (`section 5 (1) (a) or (b)`);
+relative citations (`subsection (2)`, `paragraph (a)`), resolved against the
+provision they sit in; chains (`paragraph (ii) of clause (a) of subsection
+(2)`, `clause (c) of section 396 (1)`); `of this section`; `of that section`
+(the section cited just before, in the same text); `subsection (1), except for
+paragraph (g)`.
+
+**Whose provision it is.** A citation followed by "of the" and a title the
+source tags is another instrument's, on the source's word. Failing a tag, a
+pattern for named and described instruments ("of the Land Title Act", "of the
+by-law") decides. Other instruments' provisions are set aside and counted, not
+checked: 149 citations of 40 instruments in the Charter.
+
+**Old wording.** Older provisions say "subsection (d)" or "clause (c)" for a
+lettered paragraph, and "paragraph (ii)" for a numbered subparagraph. Where the
+level word and the shape of the designator disagree, the designator decides.
+24 citations in the Charter were read this way; they are listed in
+`results/script/vancouver-charter.json`. A lone "(i)", "(v)" or "(x)" under a
+word that does not fit could be a letter or a numeral and is left unfixed.
+
+**Known limits.**
+
+- *Ranges check their ends only.* "sections 10 to 12" records 10 and 12.
+- *Parts, Divisions and Schedules are not checked.* "Part XXVII" and "Division
+  (3)" are not read as references.
+- *Unfixed relative citations are dropped from the kernel's lists*, and listed
+  in the script results: 3 in the Charter.
+- *A paragraph cited from inside a definition* ("paragraph (a)" within a
+  definition's own items) is not checked: 2 in the Charter.
+- *Missed citations are not measured.* The parser counts every "section",
+  "subsection", "paragraph", "subparagraph" or "clause" that is followed by a
+  number or a bracket and from which it read nothing: 0 in the Charter. A
+  citation in a form that does not start with one of those words would not be
+  counted or read.
+
+**Measured precision.** `tools/sample_citations.py` draws 70 of the 2,186
+readings with a fixed seed. Read against the surrounding words: 69 as written,
+1 misread. The reading was done by the AI assistant that wrote the patterns,
+not by a person and not independently; the file says so. The one misreading is
+also the one fault record this project has triaged as a parser artefact.
+
+### `tools/gen_lean.py` — values into Lean
+
+Trusted for one thing: writing each value from `data/instruments/*.json` into
+Lean as the same value (string escaping, field order, block boundaries). The
+file is plain text and the generated Lean is committed, so a reader can compare
+the two. Everything else it decides is re-checked by the kernel (above).
+
+### `tools/catalogue.py` — the City's list into a table
+
+Reads the City's printed list of consolidated by-laws into
+`data/catalogue.csv`. Trusted for the row-by-row reading. The kernel checks
+counts and uniqueness of what was read.
+
+## Faults in the encoded text
+
+`results/faults/<instrument>.json` holds one record per fault. A fault is a
+statement about the encoded values, proved by the theorem the record names.
+**It is not a statement that the law is wrong.** The cause may be the source
+file, this project's parser, or the enactment, and telling them apart is legal
+review, which has not been done. Every record carries the source URL, the
+retrieval time, and `legal_review: pending`.
+
+| Kind | The proved statement |
+|---|---|
+| `no_section` | no encoded section has the cited number |
+| `no_subdivision` | the cited section is encoded, and no section with that number prints the cited path |
+| `placeholder_target` | the reference resolves, and what it resolves to is only a repeal or not-in-force note |
+| `duplicate_section` | the same context and number are encoded more than once |
+| `duplicate_subdivision` | the same path is printed more than once under one section |
+| `duplicate_definition` | the same term is defined more than once with the same stated scope |
+
+A `placeholder_target` is often intended: "as that section read immediately
+before its repeal" is ordinary drafting. It is recorded because a reader
+following the reference finds no operative text, not because it is a mistake.
+
+**Triage.** Where this project has looked at a record and believes the cause is
+its own parser, `data/triage/<instrument>.json` says so and the record gains a
+`triage` field. Triage never removes a record and never changes what Lean is
+asked to prove. It is this project's opinion, not legal review.
+
+## Rules
+
+- No `sorry`, no added axioms, no `native_decide`.
+- Stricter than usual: no declaration in this project may depend on *any*
+  axiom, `propext` included. `tools/AxiomAudit.lean` walks every declaration
+  and fails otherwise. One exemption: the `injEq` lemma Lean generates for each
+  structure, which Lean itself proves with `propext`.
+- CI rebuilds the Lean, runs the audit, checks that the generated files match
+  the committed data, and runs the Python tests. CI never contacts a source,
+  so it does not re-run the parsers: `data/instruments/` is committed, and the
+  parse is reproduced by hand with the steps in the README.

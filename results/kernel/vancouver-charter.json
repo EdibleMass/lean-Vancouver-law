@@ -1,0 +1,39 @@
+{
+  "instrument": "vancouver-charter",
+  "module": "VancouverLaw.Gen.Charter",
+  "layer": "kernel-proved",
+  "about": "Each number under `proved` is the right-hand side of the Lean theorem named beside it under `theorem`, in the module above. They are statements about the encoded values, not about the source.",
+  "proved": {
+    "sections": 908,
+    "placeholder_sections": 148,
+    "subdivisions": 5006,
+    "placeholder_subdivisions": 77,
+    "definitions": 230,
+    "resolved": 2173,
+    "fault_no_section": 0,
+    "fault_no_subdivision": 13,
+    "resolved_to_placeholder": 4,
+    "duplicate_section_identities": 0,
+    "duplicate_subdivision_paths": 2,
+    "duplicate_definitions": 1
+  },
+  "theorem": {
+    "sections": "secs_count",
+    "placeholder_sections": "placeholders_count",
+    "subdivisions": "subs_count",
+    "placeholder_subdivisions": "dead_count",
+    "definitions": "defs_count",
+    "resolved": "resolved_count, resolved_ok",
+    "fault_no_section": "noSection_count, noSection_ok",
+    "fault_no_subdivision": "noSub_count, noSub_ok",
+    "resolved_to_placeholder": "placeholderHits_eq",
+    "duplicate_section_identities": "dupSections_eq",
+    "duplicate_subdivision_paths": "dupSubs_eq",
+    "duplicate_definitions": "dupDefs_eq"
+  },
+  "section_uniqueness_check": "one pass (sections_grouped)",
+  "not_proved": {
+    "references_recorded": 2186,
+    "note": "The parser recorded this many references. The generator put each in exactly one of the three lists (resolved, no section, no subdivision); that the lists together are the recorded references is a script check."
+  }
+}

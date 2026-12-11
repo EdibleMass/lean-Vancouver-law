@@ -3,12 +3,13 @@
   "module": "FixtureCharter",
   "is_charter": true,
   "title": "Fixture Charter (synthetic, not law)",
+  "source": {"url": "https://example.invalid/fixture-charter", "retrieved_at": "2000-01-01T00:00:00Z"},
   "sections": [
-    {"ctx": "body", "label": "1", "repealed": false, "subs": []},
-    {"ctx": "body", "label": "2", "repealed": false, "subs": ["(1)", "(1)(a)", "(1)(b)", "(2)"]},
-    {"ctx": "body", "label": "2.1", "repealed": true, "subs": []},
-    {"ctx": "body", "label": "3", "repealed": false, "subs": ["(a)", "(b)"]},
-    {"ctx": "Schedule A", "label": "1", "repealed": false, "subs": []}
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2", "placeholder": false, "subs": ["(1)", "(1)(a)", "(1)(b)", "(2)"], "dead": ["(2)"], "notes": {"(2)": "[Repealed.]"}},
+    {"ctx": "body", "label": "2.1", "placeholder": true, "subs": [], "dead": [], "notes": {"": "[Repealed.]"}},
+    {"ctx": "body", "label": "3", "placeholder": false, "subs": ["(a)", "(b)", "(a)"], "dead": []},
+    {"ctx": "Schedule A", "label": "1", "placeholder": false, "subs": [], "dead": []}
   ],
   "defs": [
     {"term": "city", "site": "2", "scope": "instrument"},
@@ -20,6 +21,7 @@
     {"site": "3(a)", "ctx": "body", "label": "2.1", "sub": ""},
     {"site": "3(b)", "ctx": "body", "label": "9", "sub": ""},
     {"site": "2(2)", "ctx": "body", "label": "3", "sub": "(c)"},
-    {"site": "2(1)", "ctx": "Schedule A", "label": "1", "sub": ""}
+    {"site": "2(1)", "ctx": "Schedule A", "label": "1", "sub": ""},
+    {"site": "1", "ctx": "body", "label": "2", "sub": "(2)", "cite": "section 2 (2)"}
   ]
 }

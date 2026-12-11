@@ -1,0 +1,344 @@
+{
+  "listed_at": "2026-12-11T01:05:27Z",
+  "folder": {
+    "kind": "dir",
+    "title": "Vancouver Charter [SBC 1953] c. 55",
+    "id": "vanch",
+    "ext": "",
+    "status": "",
+    "order": "53"
+  },
+  "folder_entries": [
+    {
+      "kind": "dir",
+      "title": "Act",
+      "id": "98826564",
+      "ext": "",
+      "status": "",
+      "order": "0"
+    },
+    {
+      "kind": "dir",
+      "title": "Tables of Legislative Changes",
+      "id": "tlcvanch_f",
+      "ext": "",
+      "status": "",
+      "order": "1"
+    },
+    {
+      "kind": "dir",
+      "title": "Act Point in Time",
+      "id": "pitvanch",
+      "ext": "",
+      "status": "",
+      "order": "4"
+    },
+    {
+      "kind": "dir",
+      "title": "Regulations",
+      "id": "regvanch",
+      "ext": "",
+      "status": "",
+      "order": "5"
+    },
+    {
+      "kind": "dir",
+      "title": "Regulations Point in Time",
+      "id": "2059733212",
+      "ext": "",
+      "status": "",
+      "order": "98"
+    }
+  ],
+  "act_documents": [
+    {
+      "kind": "document",
+      "title": "Table of Contents - Vancouver Charter",
+      "id": "vanch_00",
+      "ext": "htm",
+      "status": "",
+      "order": "0"
+    },
+    {
+      "kind": "document",
+      "title": "Preamble",
+      "id": "vanch_01",
+      "ext": "xml",
+      "status": "",
+      "order": "1"
+    },
+    {
+      "kind": "document",
+      "title": "Part I - Electors and Elections",
+      "id": "vanch_02",
+      "ext": "xml",
+      "status": "",
+      "order": "2"
+    },
+    {
+      "kind": "document",
+      "title": "Part II - Assent Voting",
+      "id": "vanch_03",
+      "ext": "xml",
+      "status": "",
+      "order": "3"
+    },
+    {
+      "kind": "document",
+      "title": "Part III - The Council and Its General Powers",
+      "id": "vanch_04",
+      "ext": "xml",
+      "status": "",
+      "order": "4"
+    },
+    {
+      "kind": "document",
+      "title": "Part IV - Duties of Mayor, Director of Finance, City Clerk, City Treasurer, and Auditors",
+      "id": "vanch_05",
+      "ext": "xml",
+      "status": "",
+      "order": "5"
+    },
+    {
+      "kind": "document",
+      "title": "Part V - By-laws for Contracting Debts",
+      "id": "vanch_06",
+      "ext": "xml",
+      "status": "",
+      "order": "6"
+    },
+    {
+      "kind": "document",
+      "title": "Part VI - Licences",
+      "id": "vanch_07",
+      "ext": "xml",
+      "status": "",
+      "order": "7"
+    },
+    {
+      "kind": "document",
+      "title": "Part VII - Business Tax",
+      "id": "vanch_08",
+      "ext": "xml",
+      "status": "",
+      "order": "8"
+    },
+    {
+      "kind": "document",
+      "title": "Part VIII - Public Works",
+      "id": "vanch_09",
+      "ext": "xml",
+      "status": "",
+      "order": "9"
+    },
+    {
+      "kind": "document",
+      "title": "Part IX - Buildings",
+      "id": "vanch_10",
+      "ext": "xml",
+      "status": "",
+      "order": "10"
+    },
+    {
+      "kind": "document",
+      "title": "Part X - Fire Prevention and Control",
+      "id": "vanch_11",
+      "ext": "xml",
+      "status": "",
+      "order": "11"
+    },
+    {
+      "kind": "document",
+      "title": "Part XI - Electrical and Gas Works",
+      "id": "vanch_12",
+      "ext": "xml",
+      "status": "",
+      "order": "12"
+    },
+    {
+      "kind": "document",
+      "title": "Part XII - Street Traffic",
+      "id": "vanch_13",
+      "ext": "xml",
+      "status": "",
+      "order": "13"
+    },
+    {
+      "kind": "document",
+      "title": "Part XIII - Airport",
+      "id": "vanch_14",
+      "ext": "xml",
+      "status": "",
+      "order": "14"
+    },
+    {
+      "kind": "document",
+      "title": "Part XIV - Nuisances",
+      "id": "vanch_15",
+      "ext": "xml",
+      "status": "",
+      "order": "15"
+    },
+    {
+      "kind": "document",
+      "title": "Part XV - Health",
+      "id": "vanch_16",
+      "ext": "xml",
+      "status": "",
+      "order": "16"
+    },
+    {
+      "kind": "document",
+      "title": "Part XVI - Cemeteries or Related Property",
+      "id": "vanch_17",
+      "ext": "xml",
+      "status": "",
+      "order": "17"
+    },
+    {
+      "kind": "document",
+      "title": "Part XVII - Penalties",
+      "id": "vanch_18",
+      "ext": "xml",
+      "status": "",
+      "order": "18"
+    },
+    {
+      "kind": "document",
+      "title": "Part XVIII - Department of Industrial Development",
+      "id": "vanch_19",
+      "ext": "xml",
+      "status": "",
+      "order": "19"
+    },
+    {
+      "kind": "document",
+      "title": "Part XIX - Professional Contests and Exhibitions",
+      "id": "vanch_20",
+      "ext": "xml",
+      "status": "",
+      "order": "20"
+    },
+    {
+      "kind": "document",
+      "title": "Part XX - Real-Property Taxation",
+      "id": "vanch_21",
+      "ext": "xml",
+      "status": "",
+      "order": "21"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXI - Business Improvement Areas",
+      "id": "vanch_22",
+      "ext": "xml",
+      "status": "",
+      "order": "22"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXII - Police Magistrates",
+      "id": "vanch_23",
+      "ext": "xml",
+      "status": "",
+      "order": "23"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXIII - Parks",
+      "id": "vanch_24",
+      "ext": "xml",
+      "status": "",
+      "order": "24"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXIV - Local Improvements",
+      "id": "vanch_25",
+      "ext": "xml",
+      "status": "",
+      "order": "25"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXIV-A - Development Cost Levies",
+      "id": "vanch_255",
+      "ext": "xml",
+      "status": "",
+      "order": "26"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXIV-B - Amenity Cost Charges",
+      "id": "vanch_256",
+      "ext": "xml",
+      "status": "",
+      "order": "27"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXV - Quashing By-laws and Resolutions",
+      "id": "vanch_26",
+      "ext": "xml",
+      "status": "",
+      "order": "28"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXVI - Compensation for Real Property Expropriated or Injured",
+      "id": "vanch_27",
+      "ext": "xml",
+      "status": "",
+      "order": "29"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXVII - Planning and Development",
+      "id": "vanch_28",
+      "ext": "xml",
+      "status": "",
+      "order": "30"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXVIII - Heritage Conservation",
+      "id": "vanch_29",
+      "ext": "xml",
+      "status": "",
+      "order": "31"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXIX - Protection of Trees",
+      "id": "vanch_30",
+      "ext": "xml",
+      "status": "",
+      "order": "32"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXX - Vacancy Tax",
+      "id": "vanch_31",
+      "ext": "xml",
+      "status": "",
+      "order": "33"
+    },
+    {
+      "kind": "document",
+      "title": "Part XXXI - Transitional and Interim Provisions",
+      "id": "vanch_32",
+      "ext": "xml",
+      "status": "",
+      "order": "34"
+    },
+    {
+      "kind": "document",
+      "title": "Vancouver Charter",
+      "id": "vanch_00_multi",
+      "ext": "xml",
+      "status": "",
+      "order": "35"
+    }
+  ],
+  "whole_act_document": "vanch_00_multi.xml"
+}

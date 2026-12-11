@@ -1,7 +1,7 @@
 """Tests for tools/refs.py. Script checks, not proofs."""
 import unittest
 
-from refs import find_citations, resolve_relative
+from refs import effective_kind, find_citations, resolve_relative
 
 
 def brief(text):
@@ -120,6 +120,119 @@ class Relative(unittest.TestCase):
     def test_absolute_section_ignores_site(self):
         c = find_citations("section 9 (2)")[0]
         self.assertEqual(resolve_relative(c, "1", [("subsection", "7")]), ("9", "(2)"))
+
+
+def targets(text, label, path=(), docs=()):
+    """(section label, subdivision path) for each citation, as seen from `label` + `path`."""
+    return [resolve_relative(c, label, list(path)) for c in find_citations(text, docs)]
+
+
+class Chains(unittest.TestCase):
+    """Citations that name their parent provisions after themselves."""
+
+    def test_paragraphs_of_a_subsection_of_this_section(self):
+        self.assertEqual(
+            targets("paragraphs (c) and (d) of subsection (5) of this section",
+                    "10", [("subsection", "7")]),
+            [("10", "(5)(c)"), ("10", "(5)(d)")])
+
+    def test_chain_of_three_levels(self):
+        self.assertEqual(
+            targets("Paragraph (ii) of clause (a) of subsection (2) applies",
+                    "240", [("subsection", "3")]),
+            [("240", "(2)(a)(ii)")])
+
+    def test_path_printed_after_the_section_number_comes_first(self):
+        self.assertEqual(targets("referred to in clause (c) of section 396 (1)", "5"),
+                         [("396", "(1)(c)")])
+
+    def test_of_that_section_uses_the_section_cited_before(self):
+        self.assertEqual(targets("under section 279 and subsection (9) of that section", "1"),
+                         [("279", ""), ("279", "(9)")])
+
+    def test_of_that_section_with_nothing_before_is_left_unfixed(self):
+        cits = find_citations("subsection (9) of that section")
+        self.assertIn("unfixed", cits[0])
+        self.assertEqual(targets("subsection (9) of that section", "1"), [None])
+
+    def test_of_that_subsection_means_the_subsection_not_the_whole_path(self):
+        self.assertEqual(
+            targets("subsection (3) (b) and paragraph (a) of that subsection", "8"),
+            [("8", "(3)(b)"), ("8", "(3)(a)")])
+        self.assertEqual(
+            targets("section 9 (2) (c) applies and subparagraph (i) of that paragraph", "1"),
+            [("9", "(2)(c)"), ("9", "(2)(c)(i)")])
+        self.assertEqual(
+            targets("paragraph (b) and clause (A) of that subparagraph", "1",
+                    [("subsection", "1")])[1], None)
+
+    def test_exception_is_a_part_of_what_was_just_cited(self):
+        self.assertEqual(
+            targets("subject to subsection (1), except for paragraph (g)",
+                    "306", [("subsection", "2")]),
+            [("306", "(1)"), ("306", "(1)(g)")])
+
+    def test_letter_sibling_does_not_pair_with_a_roman_numeral(self):
+        self.assertEqual(targets("section 5 (1) (c) (i) or (g)", "1"),
+                         [("5", "(1)(c)(i)"), ("5", "(1)(g)")])
+
+
+class WhoseProvision(unittest.TestCase):
+    def test_title_tagged_by_the_source_decides(self):
+        text = "section 107 of the Land Title Act applies"
+        at = text.index("Land Title Act")
+        cits = find_citations(text, [(at, at + len("Land Title Act"))])
+        self.assertEqual(cits[0]["external"], "Land Title Act")
+        # Without the tag the pattern for a named Act still catches it.
+        self.assertEqual(find_citations(text)[0]["external"], "the Land Title Act")
+
+    def test_described_but_unnamed_instrument_is_external(self):
+        self.assertEqual(find_citations("section 4 of the by-law")[0]["external"], "the by-law")
+
+    def test_of_this_act_is_marked_explicit(self):
+        c = find_citations("section 12 of this Act")[0]
+        self.assertIsNone(c["external"])
+        self.assertTrue(c["explicit"])
+        self.assertNotIn("explicit", find_citations("section 12 applies")[0])
+
+
+class OldWording(unittest.TestCase):
+    """Level words that do not fit the designator: the designator decides."""
+
+    def test_subsection_with_a_letter_is_a_paragraph(self):
+        c = find_citations("as set out in subsection (d)")[0]
+        self.assertEqual(effective_kind(c), ("paragraph", True))
+        self.assertEqual(resolve_relative(c, "319", []), ("319", "(d)"))
+
+    def test_clause_with_a_lower_case_letter_is_a_paragraph(self):
+        self.assertEqual(targets("under clause (c)", "240", [("subsection", "2")]),
+                         [("240", "(2)(c)")])
+
+    def test_paragraph_with_a_roman_numeral_is_a_subparagraph(self):
+        self.assertEqual(
+            targets("in paragraph (ii)", "7", [("subsection", "1"), ("paragraph", "a")]),
+            [("7", "(1)(a)(ii)")])
+
+    def test_word_that_fits_is_not_old_style(self):
+        self.assertEqual(effective_kind(find_citations("paragraph (i)")[0]), ("paragraph", False))
+        self.assertEqual(effective_kind(find_citations("subsection (2)")[0]), ("subsection", False))
+
+    def test_lone_i_under_a_word_that_does_not_fit_is_left_unfixed(self):
+        c = find_citations("described in subsection (i)")[0]
+        self.assertEqual(effective_kind(c), (None, True))
+        self.assertIsNone(resolve_relative(c, "7", []))
+
+
+class Misses(unittest.TestCase):
+    def test_keyword_before_a_bracket_with_no_designator_is_counted(self):
+        misses = []
+        self.assertEqual(find_citations("the section (as amended) applies", (), misses), [])
+        self.assertEqual([w for _, w in misses], ["section (as amended) applies"])
+
+    def test_nothing_is_counted_when_everything_is_read(self):
+        misses = []
+        find_citations("section 5 (1) and subsection (2)", (), misses)
+        self.assertEqual(misses, [])
 
 
 if __name__ == "__main__":

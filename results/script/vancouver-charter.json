@@ -1,0 +1,531 @@
+{
+  "instrument": "vancouver-charter",
+  "layer": "script (not proved)",
+  "source": {
+    "url": "https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/vanch_00_multi/xml",
+    "retrieved_at": "2026-12-11T01:05:47Z",
+    "sha256": "cf351fb00863da486615b26fc64ae004af784e0e0e4d90ceda20b9212d78ef1b",
+    "manifest_id": "vanch_00_multi.xml"
+  },
+  "counts": {
+    "citations_read": 2340,
+    "combined_section_entries": 17,
+    "combined_subdivision_entries": 7,
+    "definition_elements": 188,
+    "divisions": 66,
+    "inferred_section_numbers": 66,
+    "parts": 33,
+    "section_elements": 825,
+    "single_placeholder_sections": 48,
+    "tables_not_read": 4,
+    "terms_tagged_in_running_text": 40,
+    "texts_read": 5640,
+    "unnumbered_subdivisions": 5,
+    "sections_encoded": 908,
+    "subdivisions_encoded": 5006,
+    "definitions_encoded": 230,
+    "references_to_this_instrument": 2186,
+    "citations_of_other_instruments": 149,
+    "relative_citations_not_fixed": 3,
+    "citations_inside_definitions_not_checked": 2,
+    "citations_read_by_designator_shape": 24,
+    "keywords_with_no_citation_read": 0
+  },
+  "parts": [
+    {
+      "num": "I",
+      "heading": "Electors and Elections"
+    },
+    {
+      "num": "II",
+      "heading": "Assent Voting"
+    },
+    {
+      "num": "III",
+      "heading": "The Council and Its General Powers"
+    },
+    {
+      "num": "IV",
+      "heading": "Duties of Mayor, Director of Finance, City Clerk, City Treasurer, and Auditors"
+    },
+    {
+      "num": "V",
+      "heading": "By-laws for Contracting Debts"
+    },
+    {
+      "num": "VI",
+      "heading": "Licences"
+    },
+    {
+      "num": "VII",
+      "heading": "Business Tax"
+    },
+    {
+      "num": "VIII",
+      "heading": "Public Works"
+    },
+    {
+      "num": "IX",
+      "heading": "Buildings"
+    },
+    {
+      "num": "X",
+      "heading": "Fire Prevention and Control"
+    },
+    {
+      "num": "XI",
+      "heading": "Electrical and Gas Works"
+    },
+    {
+      "num": "XII",
+      "heading": "Street Traffic"
+    },
+    {
+      "num": "XIII",
+      "heading": "Airport"
+    },
+    {
+      "num": "XIV",
+      "heading": "Nuisances"
+    },
+    {
+      "num": "XV",
+      "heading": "Health"
+    },
+    {
+      "num": "XVI",
+      "heading": "Cemeteries or Related Property"
+    },
+    {
+      "num": "XVII",
+      "heading": "Penalties"
+    },
+    {
+      "num": "XVIII",
+      "heading": "Department of Industrial Development"
+    },
+    {
+      "num": "XIX",
+      "heading": "Professional Contests and Exhibitions"
+    },
+    {
+      "num": "XX",
+      "heading": "Real-Property Taxation"
+    },
+    {
+      "num": "XXI",
+      "heading": "Business Improvement Areas"
+    },
+    {
+      "num": "XXII",
+      "heading": "Police Magistrates"
+    },
+    {
+      "num": "XXIII",
+      "heading": "Parks"
+    },
+    {
+      "num": "XXIV",
+      "heading": "Local Improvements"
+    },
+    {
+      "num": "XXIV-A",
+      "heading": "Development Cost Levies"
+    },
+    {
+      "num": "XXIV-B",
+      "heading": "Amenity Cost Charges"
+    },
+    {
+      "num": "XXV",
+      "heading": "Quashing By-laws and Resolutions"
+    },
+    {
+      "num": "XXVI",
+      "heading": "Compensation for Real Property Expropriated or Injured"
+    },
+    {
+      "num": "XXVII",
+      "heading": "Planning and Development"
+    },
+    {
+      "num": "XXVIII",
+      "heading": "Heritage Conservation"
+    },
+    {
+      "num": "XXIX",
+      "heading": "Protection of Trees"
+    },
+    {
+      "num": "XXX",
+      "heading": "Vacancy Tax"
+    },
+    {
+      "num": "XXXI",
+      "heading": "Transitional and Interim Provisions"
+    }
+  ],
+  "other_instruments_cited": [
+    {
+      "of": "Local Government Act",
+      "citations": 16
+    },
+    {
+      "of": "Local Elections Campaign Financing Act",
+      "citations": 16
+    },
+    {
+      "of": "Environmental Management Act",
+      "citations": 14
+    },
+    {
+      "of": "Land Title Act",
+      "citations": 13
+    },
+    {
+      "of": "Interpretation Act",
+      "citations": 11
+    },
+    {
+      "of": "Offence Act",
+      "citations": 8
+    },
+    {
+      "of": "Assessment Act",
+      "citations": 8
+    },
+    {
+      "of": "School Act",
+      "citations": 6
+    },
+    {
+      "of": "Municipal Finance Authority Act",
+      "citations": 5
+    },
+    {
+      "of": "Community Charter",
+      "citations": 4
+    },
+    {
+      "of": "Heritage Conservation Act",
+      "citations": 3
+    },
+    {
+      "of": "that Act",
+      "citations": 3
+    },
+    {
+      "of": "Societies Act",
+      "citations": 3
+    },
+    {
+      "of": "Income Tax Act",
+      "citations": 3
+    },
+    {
+      "of": "Strata Property Act",
+      "citations": 2
+    },
+    {
+      "of": "Employment Standards Act",
+      "citations": 2
+    },
+    {
+      "of": "Freedom of Information and Protection of Privacy Act",
+      "citations": 2
+    },
+    {
+      "of": "The Lord's Day Act",
+      "citations": 2
+    },
+    {
+      "of": "Lord's Day Act",
+      "citations": 2
+    },
+    {
+      "of": "Motor Vehicle Act",
+      "citations": 2
+    },
+    {
+      "of": "Police Act",
+      "citations": 2
+    },
+    {
+      "of": "Greater Vancouver Sewerage and Drainage District Act",
+      "citations": 2
+    },
+    {
+      "of": "Hydro and Power Authority Act",
+      "citations": 2
+    },
+    {
+      "of": "Ombudsperson Act",
+      "citations": 2
+    },
+    {
+      "of": "Cooperative Association Act",
+      "citations": 1
+    },
+    {
+      "of": "Financial Disclosure Act",
+      "citations": 1
+    },
+    {
+      "of": "Criminal Code",
+      "citations": 1
+    },
+    {
+      "of": "Trustee Act",
+      "citations": 1
+    },
+    {
+      "of": "Transportation Act",
+      "citations": 1
+    },
+    {
+      "of": "Safety Standards Act",
+      "citations": 1
+    },
+    {
+      "of": "Local Government Bylaw Notice Enforcement Act",
+      "citations": 1
+    },
+    {
+      "of": "Provincial Court Act",
+      "citations": 1
+    },
+    {
+      "of": "Assessment Authority Act",
+      "citations": 1
+    },
+    {
+      "of": "South Coast British Columbia Transportation Authority Act",
+      "citations": 1
+    },
+    {
+      "of": "Municipal Act",
+      "citations": 1
+    },
+    {
+      "of": "Taxation (Rural Area) Act",
+      "citations": 1
+    },
+    {
+      "of": "Indian Act",
+      "citations": 1
+    },
+    {
+      "of": "the Schedule to the Community Charter",
+      "citations": 1
+    },
+    {
+      "of": "Agricultural Land Commission Act",
+      "citations": 1
+    },
+    {
+      "of": "Private Managed Forest Land Act",
+      "citations": 1
+    }
+  ],
+  "relative_citations_not_fixed": [
+    {
+      "site": "317(1)(y)",
+      "cite": "clause (x) of this section",
+      "quote": "e over and operate such real property for the business referred to in clause (x) of this section, and for prescribing the terms and conditions and the rent or other r"
+    },
+    {
+      "site": "317(1)(z)",
+      "cite": "(x)",
+      "quote": "legate any or all of the powers exercisable by it under clauses (ee), (x), and (y) of this section;"
+    },
+    {
+      "site": "579(1)(b)(iii)",
+      "cite": "subsection (1) (b) of that section",
+      "quote": "the undertaking of an impact assessment under subsection (1) (b) of that section, and",
+      "why": "'of that section' with no section cited before it in the same text"
+    }
+  ],
+  "citations_inside_definitions_not_checked": [
+    {
+      "site": "396C \"eligible riparian property\"",
+      "cite": "paragraph (b)",
+      "quote": "city must be a covenantee in whose favour the covenant referred to in paragraph (b) is made;"
+    },
+    {
+      "site": "523E \"capital costs\"",
+      "cite": "paragraph (a)",
+      "quote": "the principal and interest related to the work referred to in paragraph (a), and"
+    }
+  ],
+  "citations_read_by_designator_shape": [
+    {
+      "site": "206A(2)(d)",
+      "cite": "clause (b)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "206A (2)(b)"
+    },
+    {
+      "site": "206A(2)(h)",
+      "cite": "clause (g) (iii)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "206A (2)(g)(iii)"
+    },
+    {
+      "site": "240(2)",
+      "cite": "Clauses (b)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "240 (2)(b)"
+    },
+    {
+      "site": "240(2)",
+      "cite": "(c)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "240 (2)(c)"
+    },
+    {
+      "site": "292(1)(g)(v)",
+      "cite": "clause (g)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "292 (1)(g)"
+    },
+    {
+      "site": "292(1)(g)(vi)",
+      "cite": "clauses (iii)",
+      "word": "clause",
+      "read_as": "subparagraph",
+      "target": "292 (1)(g)(iii)"
+    },
+    {
+      "site": "292(1)(g)(vi)",
+      "cite": "(iv)",
+      "word": "clause",
+      "read_as": "subparagraph",
+      "target": "292 (1)(g)(iv)"
+    },
+    {
+      "site": "300(b.1)",
+      "cite": "clause (b)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "300 (b)"
+    },
+    {
+      "site": "314(3)",
+      "cite": "clause (f)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "314 (3)(f)"
+    },
+    {
+      "site": "317(1)(k)",
+      "cite": "clause (j) of this section",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "317 (1)(j)"
+    },
+    {
+      "site": "317(1)(k)",
+      "cite": "clause (m) of this section",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "317 (1)(m)"
+    },
+    {
+      "site": "317(1)(z)",
+      "cite": "clauses (ee)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "317 (1)(ee)"
+    },
+    {
+      "site": "317(1)(z)",
+      "cite": "(y) of this section",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "317 (1)(y)"
+    },
+    {
+      "site": "395A(5)(b)(i)",
+      "cite": "paragraph (ii)",
+      "word": "paragraph",
+      "read_as": "subparagraph",
+      "target": "395A (5)(b)(ii)"
+    },
+    {
+      "site": "396(1)(f)",
+      "cite": "clause (e)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "396 (1)(e)"
+    },
+    {
+      "site": "491(1)(f)",
+      "cite": "clauses (a)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "491 (1)(a)"
+    },
+    {
+      "site": "491(1)(f)",
+      "cite": "(b)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "491 (1)(b)"
+    },
+    {
+      "site": "491(1)(f)",
+      "cite": "(c)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "491 (1)(c)"
+    },
+    {
+      "site": "491(1)(f)",
+      "cite": "(d)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "491 (1)(d)"
+    },
+    {
+      "site": "506(3)(c)",
+      "cite": "clause (c)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "506 (3)(c)"
+    },
+    {
+      "site": "506B(1)(f)",
+      "cite": "clauses (a)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "506B (1)(a)"
+    },
+    {
+      "site": "506B(1)(f)",
+      "cite": "(b)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "506B (1)(b)"
+    },
+    {
+      "site": "506B(1)(f)",
+      "cite": "(c)",
+      "word": "clause",
+      "read_as": "paragraph",
+      "target": "506B (1)(c)"
+    },
+    {
+      "site": "565A(1)(e)",
+      "cite": "subsection (d)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "565A (1)(d)"
+    }
+  ],
+  "keywords_with_no_citation_read": []
+}

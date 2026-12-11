@@ -1,0 +1,581 @@
+{
+ "instrument": "vancouver-charter",
+ "layer": "script (not proved)",
+ "about": "A fixed random sample of the readings tools/refs.py made of citations of the Charter's own provisions. `words` is the source text around the citation, `read_as` is the target this project recorded. Each judgement says whether `read_as` is what the words say. It is not a judgement about the law.",
+ "source": {
+  "url": "https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/vanch_00_multi/xml",
+  "retrieved_at": "2026-12-11T01:05:47Z",
+  "sha256": "cf351fb00863da486615b26fc64ae004af784e0e0e4d90ceda20b9212d78ef1b"
+ },
+ "seed": 20261211,
+ "population": 2186,
+ "sample": 70,
+ "judged_by": "The AI assistant that wrote tools/refs.py, in the session that wrote it, on 2026-12-11, by reading `words` against `read_as`. Not a person, not a lawyer, and not independent of the code under test. A second reading by a person is pending.",
+ "tally": {
+  "as written": 69,
+  "misread": 1
+ },
+ "items": [
+  {
+   "n": 32,
+   "site": "7 \"election official\"",
+   "cite": "section 14",
+   "read_as": "section 14",
+   "words": "his person is the chief election officer, or a person appointed under section 14;",
+   "judgement": "as written"
+  },
+  {
+   "n": 194,
+   "site": "39(4)",
+   "cite": "(3)",
+   "read_as": "section 39 (3)",
+   "words": "Before being nominated for an office to which subsection (2) or (3) applies, the employee must give to the employee's employer written no",
+   "judgement": "as written"
+  },
+  {
+   "n": 308,
+   "site": "87(2)(c)",
+   "cite": "subsection (3) of that section",
+   "read_as": "section 88 (3)",
+   "words": "enged under section 88, the person must also meet the requirements of subsection (3) of that section;",
+   "judgement": "as written"
+  },
+  {
+   "n": 318,
+   "site": "88(1)",
+   "cite": "(2)",
+   "read_as": "section 87 (2)",
+   "words": "is section at any time during the procedures under section 87 (1) and (2) to obtain a ballot up until the time the person receives the ballot.",
+   "judgement": "as written"
+  },
+  {
+   "n": 365,
+   "site": "102(1)",
+   "cite": "(6)",
+   "read_as": "section 100 (6)",
+   "words": "t, with the objection recorded in accordance with section 100 (5) and (6).",
+   "judgement": "as written"
+  },
+  {
+   "n": 377,
+   "site": "105(2)",
+   "cite": "section 108",
+   "read_as": "section 108",
+   "words": "ened until after the declaration of the results of the election under section 108 except by the chief election officer for the purposes of section 107 ",
+   "judgement": "as written"
+  },
+  {
+   "n": 424,
+   "site": "115(9)",
+   "cite": "124",
+   "read_as": "section 124",
+   "words": "the candidate who has renounced the office contravened section 123 or 124.",
+   "judgement": "as written"
+  },
+  {
+   "n": 516,
+   "site": "136(3)(d)",
+   "cite": "section 67",
+   "read_as": "section 67",
+   "words": "the date of general voting day, the voting places established under section 67 for that day and the voting hours for those places;",
+   "judgement": "as written"
+  },
+  {
+   "n": 580,
+   "site": "142.1(2)(b)",
+   "cite": "section 38 (2)",
+   "read_as": "section 38 (2)",
+   "words": "identifies the grounds for disqualification under section 38 (2) that the Council considers apply.",
+   "judgement": "as written"
+  },
+  {
+   "n": 583,
+   "site": "142.1(3)",
+   "cite": "subsection (2) of this section",
+   "read_as": "section 142.1 (2)",
+   "words": "y to the Council member who is subject to a resolution referred to in subsection (2) of this section in relation to that resolution.",
+   "judgement": "as written"
+  },
+  {
+   "n": 585,
+   "site": "142.1(4)(b)",
+   "cite": "subsection (1) (b)",
+   "read_as": "section 142.1 (1)(b)",
+   "words": "erson alleged to be disqualified, in the case of an application under subsection (1) (b).",
+   "judgement": "as written"
+  },
+  {
+   "n": 602,
+   "site": "145.2(3)",
+   "cite": "section 145.3 (2)",
+   "read_as": "section 145.3 (2)",
+   "words": "ubsection (2), the Council member must not do anything referred to in section 145.3 (2) .",
+   "judgement": "as written"
+  },
+  {
+   "n": 626,
+   "site": "145.8(3)",
+   "cite": "section 145.911",
+   "read_as": "section 145.911",
+   "words": "enes this section is disqualified from holding office as described in section 145.911 unless the contravention was done inadvertently or because of an erro",
+   "judgement": "as written"
+  },
+  {
+   "n": 663,
+   "site": "152(6)",
+   "cite": "subsection (5)",
+   "read_as": "section 152 (5)",
+   "words": "Section 87 of the Trustee Act applies to an order under subsection (5).",
+   "judgement": "as written"
+  },
+  {
+   "n": 678,
+   "site": "165.7",
+   "cite": "165.5",
+   "read_as": "section 165.5",
+   "words": "Subject to the regulations under section 165.8, sections 165.1 to 165.5 apply to meetings of the following:",
+   "judgement": "as written"
+  },
+  {
+   "n": 712,
+   "site": "177(1)",
+   "cite": "section 176",
+   "read_as": "section 176",
+   "words": "The barrister engaged under section 176 must without delay make the investigation and report to the Council.",
+   "judgement": "as written"
+  },
+  {
+   "n": 771,
+   "site": "199.01(3)",
+   "cite": "subsection (2) (b)",
+   "read_as": "section 199.01 (2)(b)",
+   "words": "For the purposes of a by-law under subsection (2) (b), the by-law may make different provisions for different areas, times,",
+   "judgement": "as written"
+  },
+  {
+   "n": 835,
+   "site": "248(2)",
+   "cite": "subsection (1)",
+   "read_as": "section 248 (1)",
+   "words": "Notwithstanding subsection (1), the by-law authorizing the issuance of debentures may provide that t",
+   "judgement": "as written"
+  },
+  {
+   "n": 843,
+   "site": "272.1(2)(b)",
+   "cite": "paragraph (a)",
+   "read_as": "section 272.1 (2)(a)",
+   "words": "prohibit vehicles referred to in paragraph (a) from operating in the municipality, including, without limitation, by",
+   "judgement": "as written"
+  },
+  {
+   "n": 846,
+   "site": "273(1)(c)",
+   "cite": "section 272 (1)",
+   "read_as": "section 272 (1)",
+   "words": "or obtaining, continuing to hold or renewing a licence referred to in section 272 (1);",
+   "judgement": "as written"
+  },
+  {
+   "n": 861,
+   "site": "278A(3)",
+   "cite": "Section 278",
+   "read_as": "section 278",
+   "words": "Section 278 does not apply if a delegation is made.",
+   "judgement": "as written"
+  },
+  {
+   "n": 869,
+   "site": "279B(3)(f)(ii)",
+   "cite": "subparagraph (i)",
+   "read_as": "section 279B (3)(f)(i)",
+   "words": "o the owners or occupiers of real property if services referred to in subparagraph (i) are provided in response to a false alarm of a system;",
+   "judgement": "as written"
+  },
+  {
+   "n": 881,
+   "site": "289(2)(b)",
+   "cite": "subsection (1) (d)",
+   "read_as": "section 289 (1)(d)",
+   "words": "\"Crown in right of the Province,\", in the first line of subsection (1) (d), were substituted \"City of Vancouver,\".",
+   "judgement": "misread",
+   "note": "The lead-in of section 289 (2) applies section 107 of the Land Title Act with changes; \"subsection (1) (d)\" here is a subsection of that section, not of section 289. This is the reading recorded in data/triage/vancouver-charter.json."
+  },
+  {
+   "n": 902,
+   "site": "294(4)(g.1)",
+   "cite": "section 14",
+   "read_as": "section 14",
+   "words": "an election official appointed under section 14,",
+   "judgement": "as written"
+  },
+  {
+   "n": 974,
+   "site": "306.02(4)",
+   "cite": "section 306 (1) (r)",
+   "read_as": "section 306 (1)(r)",
+   "words": "In developing or adopting a by-law under section 306 (1) (r), the Council must consider applicable guidelines, if any, under secti",
+   "judgement": "as written"
+  },
+  {
+   "n": 977,
+   "site": "307",
+   "cite": "(q)",
+   "read_as": "section 306 (1)(q)",
+   "words": "emolition or removal is undertaken pursuant to section 306 (1) (j) or (q) and any occupants of the building refuse to vacate the premises, they",
+   "judgement": "as written"
+  },
+  {
+   "n": 1065,
+   "site": "336D(3)",
+   "cite": "subsection (2)",
+   "read_as": "section 336D (2)",
+   "words": "Where the Registrar of Land Titles receives a notice under subsection (2) the Registrar shall, on payment of the fees payable under the Land Ti",
+   "judgement": "as written"
+  },
+  {
+   "n": 1081,
+   "site": "374.4(1)",
+   "cite": "subsection (1.1)",
+   "read_as": "section 374.4 (1.1)",
+   "words": "Subject to subsection (1.1), instead of levying rates on the assessed value of land and improveme",
+   "judgement": "as written"
+  },
+  {
+   "n": 1107,
+   "site": "374.4(12)",
+   "cite": "subsection (2)",
+   "read_as": "section 374.4 (2)",
+   "words": "be applied in determining the averaged land value for the purposes of subsection (2).",
+   "judgement": "as written"
+  },
+  {
+   "n": 1146,
+   "site": "396(5)(a)(i)",
+   "cite": "section 300 (a)",
+   "read_as": "section 300 (a)",
+   "words": "water use rates under section 300 (a),",
+   "judgement": "as written"
+  },
+  {
+   "n": 1150,
+   "site": "396(5)(b)(i)",
+   "cite": "subsection (1) (b)",
+   "read_as": "section 396 (1)(b)",
+   "words": "under subsection (1) (b),",
+   "judgement": "as written"
+  },
+  {
+   "n": 1154,
+   "site": "396(5)(b)(iv)",
+   "cite": "(g)",
+   "read_as": "section 396 (1)(g)",
+   "words": "for senior citizens' housing under subsection (1) (c) (i) or (g),",
+   "judgement": "as written"
+  },
+  {
+   "n": 1185,
+   "site": "396B(3)",
+   "cite": "section 396A",
+   "read_as": "section 396A",
+   "words": "If a by-law under section 396A includes a provision under subsection (1), within 30 days after the b",
+   "judgement": "as written"
+  },
+  {
+   "n": 1193,
+   "site": "396B(5)",
+   "cite": "subsection (1)",
+   "read_as": "section 396B (1)",
+   "words": "e waived all obligation of the owner to pay the amount referred to in subsection (1).",
+   "judgement": "as written"
+  },
+  {
+   "n": 1194,
+   "site": "396B(6)",
+   "cite": "subsection (4) (a)",
+   "read_as": "section 396B (4)(a)",
+   "words": "If the Council adopts a by-law under subsection (4) (a) within the time period referred to in subsection (5), the Council may",
+   "judgement": "as written"
+  },
+  {
+   "n": 1196,
+   "site": "396B(6)(a)",
+   "cite": "subsection (1)",
+   "read_as": "section 396B (1)",
+   "words": "add the amount referred to in subsection (1) to the taxes for the current year payable to the city in relation to ",
+   "judgement": "as written"
+  },
+  {
+   "n": 1206,
+   "site": "396C(3)",
+   "cite": "subsection (2)",
+   "read_as": "section 396C (2)",
+   "words": "An exemption under subsection (2) may apply only to that part of the eligible riparian property that is",
+   "judgement": "as written"
+  },
+  {
+   "n": 1223,
+   "site": "396D(5)",
+   "cite": "section 396C",
+   "read_as": "section 396C",
+   "words": "If a by-law under section 396C includes a provision under subsection (1) and a circumstance specifie",
+   "judgement": "as written"
+  },
+  {
+   "n": 1224,
+   "site": "396D(5)",
+   "cite": "subsection (1)",
+   "read_as": "section 396D (1)",
+   "words": "If a by-law under section 396C includes a provision under subsection (1) and a circumstance specified in the provision occurs, the Council may",
+   "judgement": "as written"
+  },
+  {
+   "n": 1240,
+   "site": "396E(6)(a)",
+   "cite": "subsections (7)",
+   "read_as": "section 396E (7)",
+   "words": "give notice of the proposed by-law in accordance with subsections (7) and (8), and",
+   "judgement": "as written"
+  },
+  {
+   "n": 1263,
+   "site": "398(4)",
+   "cite": "subsection (1)",
+   "read_as": "section 398 (1)",
+   "words": "erwise imposed and payable to the city upon the property mentioned in subsection (1).",
+   "judgement": "as written"
+  },
+  {
+   "n": 1360,
+   "site": "482.7(2)",
+   "cite": "subsection (1)",
+   "read_as": "section 482.7 (1)",
+   "words": "If a person is deemed under subsection (1) to have not disputed the charge,",
+   "judgement": "as written"
+  },
+  {
+   "n": 1373,
+   "site": "482.9(5)",
+   "cite": "subsection (4)",
+   "read_as": "section 482.9 (4)",
+   "words": "If a conviction is struck out under subsection (4), the justice must give the person a certificate of the fact in the pr",
+   "judgement": "as written"
+  },
+  {
+   "n": 1382,
+   "site": "482.91(h)",
+   "cite": "section 482.9 (5)",
+   "read_as": "section 482.9 (5)",
+   "words": "prescribing the form of a certificate under section 482.9 (5).",
+   "judgement": "as written"
+  },
+  {
+   "n": 1384,
+   "site": "486(3)",
+   "cite": "section 140",
+   "read_as": "section 140",
+   "words": "oard take office by making an oath of office and, for these purposes, section 140 applies.",
+   "judgement": "as written"
+  },
+  {
+   "n": 1427,
+   "site": "491A(2)",
+   "cite": "Section 145.1",
+   "read_as": "section 145.1",
+   "words": "Section 145.1 applies to meetings of the Board.",
+   "judgement": "as written"
+  },
+  {
+   "n": 1449,
+   "site": "506B(4)",
+   "cite": "Subsections (2)",
+   "read_as": "section 510 (2)",
+   "words": "Subsections (2) and (3) of section 510 shall not apply to a special assessment impose",
+   "judgement": "as written"
+  },
+  {
+   "n": 1455,
+   "site": "508(d)",
+   "cite": "section 506",
+   "read_as": "section 506",
+   "words": "ection 510 may, where a project is undertaken on the initiative under section 506, be combined with the notice required under section 506;",
+   "judgement": "as written"
+  },
+  {
+   "n": 1456,
+   "site": "508(d)",
+   "cite": "section 506",
+   "read_as": "section 506",
+   "words": "tiative under section 506, be combined with the notice required under section 506;",
+   "judgement": "as written"
+  },
+  {
+   "n": 1497,
+   "site": "523D(10.3)",
+   "cite": "subsections (10.4)",
+   "read_as": "section 523D (10.4)",
+   "words": "In subsections (10.4) and (10.5), eligible development means development that is eligible i",
+   "judgement": "as written"
+  },
+  {
+   "n": 1565,
+   "site": "559 \"official development plan\"",
+   "cite": "section 562",
+   "read_as": "section 562",
+   "words": "ial development plan means an official development plan adopted under section 562 or 562.02 ;",
+   "judgement": "as written"
+  },
+  {
+   "n": 1623,
+   "site": "565(1)(b.1)",
+   "cite": "section 565.01",
+   "read_as": "section 565.01",
+   "words": "limiting the form of tenure in accordance with section 565.01;",
+   "judgement": "as written"
+  },
+  {
+   "n": 1644,
+   "site": "565.03(5.1)",
+   "cite": "subsections (4)",
+   "read_as": "section 565.03 (4)",
+   "words": "For the purposes of subsections (4) and (5), restricted zone means a district or zone, other than a manuf",
+   "judgement": "as written"
+  },
+  {
+   "n": 1649,
+   "site": "565.03(6)",
+   "cite": "section 565",
+   "read_as": "section 565",
+   "words": "ncil must, by the prescribed date, exercise the powers referred to in section 565 in accordance with those regulations.",
+   "judgement": "as written"
+  },
+  {
+   "n": 1675,
+   "site": "565.07(b)",
+   "cite": "section 565.03",
+   "read_as": "section 565.03",
+   "words": "o the residential use of housing units required to be permitted under section 565.03 of this Act;",
+   "judgement": "as written"
+  },
+  {
+   "n": 1684,
+   "site": "565.09(3)",
+   "cite": "section 565.08 (1)",
+   "read_as": "section 565.08 (1)",
+   "words": "of the minimum number of housing units required to be permitted under section 565.08 (1).",
+   "judgement": "as written"
+  },
+  {
+   "n": 1742,
+   "site": "565.17(1)",
+   "cite": "subsection (7)",
+   "read_as": "section 565.17 (7)",
+   "words": "Subject to subsection (7) and the regulations made under subsection (8), a zoning by-law may do",
+   "judgement": "as written"
+  },
+  {
+   "n": 1767,
+   "site": "565.19(1)(a)",
+   "cite": "subsection (2)",
+   "read_as": "section 565.19 (2)",
+   "words": "have a financial feasibility analysis undertaken in accordance with subsection (2) and consider that analysis;",
+   "judgement": "as written"
+  },
+  {
+   "n": 1789,
+   "site": "565.2(6)",
+   "cite": "subsection (5)",
+   "read_as": "section 565.2 (5)",
+   "words": "Once a notice is filed under subsection (5), the housing agreement or the amendment to it is binding on all perso",
+   "judgement": "as written"
+  },
+  {
+   "n": 1852,
+   "site": "574.64(4)",
+   "cite": "subsection (1)",
+   "read_as": "section 574.64 (1)",
+   "words": "A designation under subsection (1) must be made by incorporating in the order a map or plan.",
+   "judgement": "as written"
+  },
+  {
+   "n": 1894,
+   "site": "583(3)",
+   "cite": "section 584 (4)",
+   "read_as": "section 584 (4)",
+   "words": "earliest of the following, subject to an extension of this time under section 584 (4):",
+   "judgement": "as written"
+  },
+  {
+   "n": 1944,
+   "site": "592(9)(a)",
+   "cite": "section 601",
+   "read_as": "section 601",
+   "words": "file a notice in the land title office in accordance with section 601, and",
+   "judgement": "as written"
+  },
+  {
+   "n": 1965,
+   "site": "596A(1)",
+   "cite": "section 596B (1)",
+   "read_as": "section 596B (1)",
+   "words": "an official development plan designates a heritage conservation area, section 596B (1) applies to that area.",
+   "judgement": "as written"
+  },
+  {
+   "n": 1970,
+   "site": "596A(4)",
+   "cite": "subsection (3) (b)",
+   "read_as": "section 596A (3)(b)",
+   "words": "ccupier of property that is to be listed in a schedule included under subsection (3) (b), unless the property",
+   "judgement": "as written"
+  },
+  {
+   "n": 1972,
+   "site": "596A(5)",
+   "cite": "subsection (3) (b)",
+   "read_as": "section 596A (3)(b)",
+   "words": "ts a property in or deletes a property from a schedule included under subsection (3) (b) in an official development plan, the Council must",
+   "judgement": "as written"
+  },
+  {
+   "n": 1979,
+   "site": "597(1)(b)",
+   "cite": "section 592",
+   "read_as": "section 592",
+   "words": "a heritage revitalization agreement under section 592, or",
+   "judgement": "as written"
+  },
+  {
+   "n": 1980,
+   "site": "597(2)(a)",
+   "cite": "section 292",
+   "read_as": "section 292",
+   "words": "a by-law under section 292,",
+   "judgement": "as written"
+  },
+  {
+   "n": 1998,
+   "site": "600(1)(b)",
+   "cite": "586",
+   "read_as": "section 586",
+   "words": " property subject to temporary heritage protection under section 583, 586, 589 or 590.",
+   "judgement": "as written"
+  },
+  {
+   "n": 2025,
+   "site": "605(2)",
+   "cite": "Section 336D (2)",
+   "read_as": "section 336D (2)",
+   "words": "Section 336D (2) to (9) applies for the purposes of this section as though the person ",
+   "judgement": "as written"
+  },
+  {
+   "n": 2170,
+   "site": "634(2)(d)",
+   "cite": "section 565.11 (1)",
+   "read_as": "section 565.11 (1)",
+   "words": "section 565.11 (1) ;",
+   "judgement": "as written"
+  }
+ ]
+}

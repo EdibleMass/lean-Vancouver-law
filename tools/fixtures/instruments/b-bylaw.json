@@ -1,11 +1,12 @@
 {
   "id": "fixture-bylaw",
   "module": "FixtureBylaw",
+  "source": {"url": "https://example.invalid/fixture-bylaw", "retrieved_at": "2000-01-01T00:00:00Z"},
   "title": "Fixture By-law (synthetic, not law) with a \"quote\" and a back\\slash",
   "sections": [
-    {"ctx": "body", "label": "1", "repealed": false, "subs": []},
-    {"ctx": "body", "label": "1", "repealed": false, "subs": []},
-    {"ctx": "body", "label": "4.2", "repealed": false, "subs": ["(a)"]}
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "4.2", "placeholder": false, "subs": ["(a)"], "dead": []}
   ],
   "defs": [],
   "refs": [

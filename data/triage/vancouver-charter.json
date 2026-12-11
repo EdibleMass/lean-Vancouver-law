@@ -1,0 +1,12 @@
+{
+  "about": "Fault records this project has read and believes are caused by its own parser, not by the source. Each note is attached to the matching record in results/faults/; the record stays, and so does its legal_review: pending. Matching is by kind, site and the cited words.",
+  "notes": [
+    {
+      "kind": "no_subdivision",
+      "site": "289(2)(b)",
+      "cite": "subsection (1) (d)",
+      "cause": "parser",
+      "note": "Section 289 (2) says how section 107 of the Land Title Act is to be read; the words \"subsection (1) (d)\" in paragraph (b) point into that section 107, which the lead-in names. The citation extractor reads a relative citation against the provision it sits in and has no rule for a lead-in that puts another enactment's section in view, so it read this as section 289 (1) (d)."
+    }
+  ]
+}

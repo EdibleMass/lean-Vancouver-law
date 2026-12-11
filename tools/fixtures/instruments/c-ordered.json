@@ -1,0 +1,20 @@
+{
+  "id": "fixture-ordered",
+  "module": "FixtureOrdered",
+  "title": "Fixture Act (synthetic, not law) whose section numbers never go down",
+  "source": {"url": "https://example.invalid/fixture-ordered", "retrieved_at": "2000-01-01T00:00:00Z"},
+  "sections": [
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": ["(1)", "(2)"], "dead": []},
+    {"ctx": "body", "label": "2", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2A", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2C", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2AA", "placeholder": false, "subs": ["(a)"], "dead": []},
+    {"ctx": "body", "label": "2.1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "10", "placeholder": false, "subs": [], "dead": []}
+  ],
+  "defs": [],
+  "refs": [
+    {"site": "1(1)", "ctx": "body", "label": "2AA", "sub": "(a)"},
+    {"site": "10", "ctx": "body", "label": "2C", "sub": ""}
+  ]
+}

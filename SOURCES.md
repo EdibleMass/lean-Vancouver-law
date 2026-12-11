@@ -1,8 +1,8 @@
 # Sources
 
-Status at 2026-12-10. This is a recon inventory, not a finished one: two of the
-three sources could not be read from the build container on the day, and the
-gaps are marked rather than filled from memory.
+Status at 2026-12-11. The Vancouver Charter has now been fetched and read
+first-hand. The City's by-laws have not: the City's sites refuse this project's
+build container, and the gaps are marked rather than filled from memory.
 
 Every fact below carries one of these tags, so a reader can tell what was
 checked and how:
@@ -19,7 +19,7 @@ checked and how:
 
 | Source | Format | Text layer | In-force status | Reuse terms | Reachable from CI/cloud |
 |---|---|---|---|---|---|
-| Vancouver Charter, BC Laws (CiviX API) | XML | native text (no OCR) **[third-party]** | current consolidation; repealed provisions kept as bracketed placeholders; no per-section status attribute **[third-party]** | King's Printer Licence – British Columbia; licence text **not yet read** | API backend returned 502 throughout the session; `robots.txt` disallows generic agents (see below) |
+| Vancouver Charter, BC Laws (CiviX API) | XML, one document for the whole Act **[read]** | the publisher's own text; no scan, no OCR **[read]** | no status attribute and no "current to" date in the XML; a repealed or not-in-force provision is a numbered entry whose whole text is a bracketed note **[read]** | King's Printer Licence – British Columbia v1.1, read; statement required by s. 3.3 is in [NOTICE.md](NOTICE.md) **[read]** | yes; `robots.txt` disallows generic agents, the API page invites API use (see below) |
 | Vancouver Charter, A2AJ capture | Parquet row: Markdown text plus a JSON map of sections | derived from the BC Laws XML | whatever BC Laws showed on 2026-11-28 | dataset card says MIT; underlying text remains BC's | yes (Hugging Face) |
 | City of Vancouver consolidated by-laws | PDF, one per by-law | **[not assessed]** — no by-law PDF obtained | "consolidated to" date on the cover page and under the title **[upload]**; nothing machine-readable known | City Terms of Use; **not yet read** | **no** — Cloudflare returns 403 |
 | City of Vancouver individual (as-enacted) by-laws | PDF **[snippet]** | **[not assessed]** | **[not assessed]** | same Terms of Use | **no** |
@@ -28,52 +28,90 @@ checked and how:
 
 - **Instrument:** Vancouver Charter, SBC 1953, c 55.
 - **Publisher:** King's Printer for British Columbia, via BC Laws.
-- **Document URL:** `https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/vanch_00_multi/xml`
-  **[third-party]** — this is the URL recorded in the A2AJ capture's metadata
-  (section 2). Not fetched successfully by this project yet.
-- **Listing URL pattern:** `https://www.bclaws.gov.bc.ca/civix/content/complete/statreg/{id}/`,
-  documents at `.../civix/document/id/complete/statreg/{docId}/xml`
-  **[third-party]** (lean-british-columbia-law's fetcher). `tools/fetch.py charter`
-  is written against this pattern and has **not** been run against the live API.
+- **Document used:** `https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/vanch_00_multi/xml`,
+  retrieved 2026-12-11T01:05:47Z, 1,843,197 bytes, SHA-256
+  `cf351fb00863da48…` (full value in `data/source-manifest.json`). **[read]**
+- **How it was found:** `tools/fetch.py charter` walks the API's listings from
+  the top (`/civix/content/complete/statreg/`) to the letter "V", to the folder
+  "Vancouver Charter [SBC 1953] c. 55" (id `vanch`), to its `Act` folder, and
+  fetches the one document titled "Vancouver Charter". Four listings and one
+  document; with the licence page, six requests to BC Laws in all, five seconds
+  apart, each cached. The listings as returned are summarised in
+  `data/charter-listing.json`. **[read, 2026-12-11]**
 
 ### Format
 
-XML. **[third-party]** (lean-british-columbia-law README and model): namespaces
-`act`, `reg`, `bcl`, `in`, `oasis`, `xlink`; cross-references to *other*
-instruments are tagged (`bcl:link`), defined terms are tagged (`in:term`);
-references to sections *within* the same Act are plain text and have to be
-extracted by a parser. That last point decides where the trusted code sits for
-the Charter: structure comes from tags, internal references come from
-`tools/refs.py`.
+**[read, 2026-12-11]** unless marked.
 
-Text-layer quality does not arise: the XML is the publisher's own text, not a
-scan. **[third-party]**
+- The Charter's folder holds five sub-folders: `Act`, `Tables of Legislative
+  Changes`, `Act Point in Time`, `Regulations`, `Regulations Point in Time`.
+  Only `Act` is used. Regulations under the Charter are out of scope so far.
+- `Act` lists 36 entries: a table of contents (HTML), the Preamble and 33 Parts
+  as 34 separate XML documents, and one XML document for the whole Act
+  (`vanch_00_multi`). This project reads only the whole-Act document.
+- Root element `act:act`, then `act:title`, `act:chapter` (55),
+  `act:yearenacted` (1953), `act:currency`, and 34 `act:content` elements (the
+  Preamble and the Parts).
+- Counted by script in the whole-Act document: 825 `bcl:section`, 1,875
+  `bcl:subsection`, 2,633 `bcl:paragraph`, 549 `bcl:subparagraph`, 36
+  `bcl:clause`, 188 `bcl:definition`, 33 `bcl:part`, 66 `bcl:division`, 760
+  `bcl:hnote` (historical notes), 4 tables.
+- **What the source tags, and what it does not.** Titles of *other*
+  instruments are tagged (292 `bcl:link`, 313 `in:doc`). Defined terms are
+  tagged (230 `in:term`). The bracketed descriptions that follow a citation,
+  such as `[definitions for Division (3) of Part XXVII]`, are tagged (`in:desc`)
+  and are editorial. References to provisions of the Charter itself are **not**
+  tagged at all: they are ordinary words. That decides where the trusted code
+  sits: structure, definitions and other instruments' names come from tags;
+  internal references come from the patterns in `tools/refs.py`.
+- Section numbers are printed with a trailing full stop when whole ("2.") and
+  without one when decimal ("2.1"). Seventeen entries carry a combined number
+  for a run of repealed sections, for example `55-65.` or `266-267A.`.
+
+Text-layer quality does not arise: this is the publisher's text, not a scan.
 
 ### How in-force status is exposed
 
-- BC Laws publishes a current consolidation. Where the "current to" date sits in
-  the XML is **[not assessed]**.
-- Repealed provisions stay in place as numbered placeholders with a bracketed
-  note, for example `[Repealed 1992-79-12.]`, including combined labels such as
-  `(j) and (k) [Repealed 1992-79-12.]` and `565B.- 565C [Repealed 2023-45-35.]`.
-  **[third-party]** (seen in the A2AJ capture). A quick regular-expression count
-  finds about 146 such sections; that is a script estimate, not a result.
-- There is no per-section status attribute. **[third-party]**
-  (lean-british-columbia-law). Enacted-but-not-in-force provisions: **[not assessed]**.
+**[read, 2026-12-11]**
+
+- **No date.** `act:currency` holds only a pointer to the Tables of Legislative
+  Changes (`act:tlcDirPath`, `act:tlc`). The XML does not say what date the
+  consolidation is current to. The only date this project can attach is its own
+  retrieval time.
+- **No status attribute** on sections or anything below them.
+- **Placeholders are the only signal.** A provision that is repealed or not in
+  force keeps its number and has, as its entire text, a bracketed note:
+  `[Repealed 2003-52-506.]`, `[Not in force.]`,
+  `[Not in force. Repealed 2024-11-33.]`. Counted by this project's parser: 48
+  single sections and 17 combined entries that are only a note (148 section
+  numbers once the combined entries are written out), and 77 subdivision paths.
+  Sections 562.03 and 562.05 are `[Not in force.]`.
+- **Instrument level.** The listings carry a status field. In the "V" listing,
+  five Acts are marked `Repealed` and one `Replaced`; the Charter's is empty.
+  So whether a whole Act is in force is exposed by the API; whether a provision
+  is, only by the placeholder text.
+- **No change detection.** Responses carry no `ETag`, and `Last-Modified` is
+  the time of the request, so a conditional re-fetch tells nothing. A changed
+  consolidation shows up only as a changed SHA-256.
 
 ### Reuse terms
 
+- **[read, 2026-12-11]** King's Printer Licence – British Columbia, version
+  1.1, `https://www.bclaws.gov.bc.ca/standards/Licence.html` (cached copy
+  recorded in the manifest). It permits use, copying, publication and
+  distribution, in whole or in part, and changing the format, for any lawful
+  commercial or non-commercial purpose (s. 2). Conditions (s. 3): due diligence
+  that the information is accurate and current; no removal of the Province's
+  notices; and a set statement displayed at least once with any reproduction.
+  It grants no right to claim official status or endorsement (s. 5).
+- That statement is reproduced word for word in [NOTICE.md](NOTICE.md).
+- The XML's own header comment still points at the older "Queen's Printer
+  License" (`www.bclaws.ca/standards/2014/QP-License_1.0.html`). This project
+  follows the current licence page.
 - **[read, 2026-12-10]** `https://www.bclaws.gov.bc.ca/bclawsapi.html`:
   "All documents on BC Laws are now published under a permissible licence, which
   allows commercial and non-commercial access to, and use of, the legislative
   materials on the site (please check the licence as some restrictions apply)."
-  The same page says the King's Printer is releasing access to the API, with
-  documentation at `/civix/template/complete/api/index.html`.
-- The licence itself (King's Printer Licence – British Columbia,
-  `https://www.bclaws.gov.bc.ca/standards/Licence.html`) returned 502 and has
-  **not been read**. Its conditions (attribution wording, the not-an-official-version
-  statement) are known here only **[third-party]**. `NOTICE.md` is not written
-  until the licence has been read first-hand.
 
 ### Access
 
@@ -92,27 +130,20 @@ scan. **[third-party]**
   ```
 
   So the site asks generic crawlers to stay out, while the API page invites
-  programmatic use of the API. This project does not crawl: the planned
-  retrieval is a fixed, short list of documented API URLs (the listing path down
-  to the Vancouver Charter folder, then the Charter's documents — a few dozen
-  requests at most), one request per five seconds, cached on disk, re-fetched
-  only conditionally. lean-british-columbia-law retrieves the same API.
-  Whether that reading of the two signals is acceptable is the maintainer's
-  call, and it is flagged here so that it is made deliberately.
+  programmatic use of the API. This project does not crawl. It made the six
+  requests described above, after the maintainer was asked and agreed
+  (2026-12-11). Any wider retrieval, for example of the Charter's regulations
+  or point-in-time versions, should be put to the maintainer again.
 
-- **Outage on the day.** From 10:42 to 11:08 UTC on 2026-12-10 every CiviX
-  request returned `502.3 Bad Gateway` from the front-end proxy (IIS Application
-  Request Routing, error `0x80072efd`, "A connection with the server could not
-  be established"), on both `www.bclaws.gov.bc.ca/civix/...` and
-  `free.bcpublications.ca`. Static pages (`bclawsapi.html`, `robots.txt`)
-  returned 200. That pattern is a backend outage, not a refusal. Polling was one
-  request every four minutes and was stopped at 11:08.
+- **Outage on 2026-12-10.** From 10:42 to 11:08 UTC every CiviX request
+  returned `502.3 Bad Gateway` from the front-end proxy, while static pages
+  returned 200. The API answered normally on 2026-12-11.
 
 ## 2. Vancouver Charter — A2AJ capture (secondary)
 
-A second copy of the same BC Laws text, useful as a cross-check on this
-project's own parse and as a labelled fallback while CiviX is down. It is not
-the primary source and nothing in the repository is generated from it yet.
+A second copy of the same BC Laws text, kept as a possible cross-check on this
+project's own parse. It is not the primary source and nothing in the repository
+is generated from it. The cross-check has not been run.
 
 - **Dataset:** `a2aj/canadian-laws` on Hugging Face, file
   `LEGISLATION-BC/train.parquet` at commit
@@ -124,9 +155,11 @@ the primary source and nothing in the repository is generated from it yet.
   2026-11-28T12:23:47Z from the BC Laws URL in section 1. **[read]**
 - **Shape:** `unofficial_text_en` is 899,469 characters of Markdown with 33
   Part headings (I to XXXI, plus XXIV-A and XXIV-B) and 891 section headings;
-  `unofficial_sections_en` is a JSON map with 907 section keys. The 907/891
-  difference is not yet reconciled. Defined terms appear as `*term* means`
-  (188 such lines). **[read]**; counts are script output.
+  `unofficial_sections_en` is a JSON map with 907 section keys. Neither number
+  has been reconciled with this project's own parse of the XML (825 section
+  elements; 908 section numbers once combined repeal entries are written out).
+  Defined terms appear as `*term* means` (188 such lines, which matches the 188
+  `bcl:definition` elements). **[read]**; counts are script output.
 - **Loss against the XML:** the tagging of external links and defined terms is
   flattened to Markdown, and five section keys sit out of document order at the
   end of the map (`279A.1`, `279AA`, `523C.1`, `565B.- 565C`, `571AA`). A parse
@@ -247,10 +280,11 @@ explicit Charter authority. From the catalogue:
 
 ## 6. Open items
 
-1. BC Laws: fetch the Charter XML once CiviX answers; read the licence page;
-   record the "current to" date and how not-in-force provisions appear.
-2. BC Laws `robots.txt` versus the published API: maintainer to confirm the
-   approach in section 1.
-3. City of Vancouver: original PDFs for the slice, each with its URL and
+1. City of Vancouver: original PDFs for the slice, each with its URL and
    download time; the list page's URL; the Terms of Use read first-hand.
-4. Reconcile 907 section keys against 891 headings in the A2AJ capture.
+2. BC Laws: the consolidation's "current to" date is not in the XML. The HTML
+   pages or the Tables of Legislative Changes may state it; neither has been
+   fetched.
+3. Reconcile the A2AJ capture's section counts with this project's parse, or
+   drop the capture.
+4. Regulations under the Charter (`regvanch`): out of scope so far; decide.
