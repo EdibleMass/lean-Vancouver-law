@@ -1,0 +1,50 @@
+{
+  "instrument": "bylaw-14606",
+  "about": "Faults in the encoded text. Each record is a statement about the values this project encoded from the source named in it, proved by the Lean theorem named in it. None is a statement that the law is wrong: the cause may lie in the source file, in this project's parser, or in the enactment, and telling them apart is legal review, which has not been done.",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "25a4e3dd4905ee50483256f2880f1b6605b29f76a49971a180ec0bf9043009db",
+    "manifest_id": "bylaw-14606.pdf",
+    "received_at": "2026-12-14T08:11:50Z",
+    "how": "uploaded by the maintainer in a working session (file name 14606.pdf); source URL and download time not given"
+  },
+  "count": 3,
+  "triaged_as_parser_artefacts": 0,
+  "faults": [
+    {
+      "id": "bylaw-14606/no_section/1",
+      "kind": "no_section",
+      "statement": "The encoded text at 7.18 cites \"section 17.16\", read as section 17.16; the encoded instrument has no section 17.16.",
+      "site": "7.18",
+      "cite": "section 17.16",
+      "target": "section 17.16",
+      "proved_by": "VancouverLaw.Gen.Bylaw14606.noSection_ok",
+      "source_url": null,
+      "retrieved_at": null,
+      "legal_review": "pending"
+    },
+    {
+      "id": "bylaw-14606/list_starts_late/1",
+      "kind": "list_starts_late",
+      "statement": "The encoded section 7.8(b) prints its subdivisions from (ii); it prints no (i).",
+      "site": "7.8(b)",
+      "target": "section 7.8(b)",
+      "proved_by": "VancouverLaw.Gen.Bylaw14606.lists_start_late",
+      "source_url": null,
+      "retrieved_at": null,
+      "legal_review": "pending"
+    },
+    {
+      "id": "bylaw-14606/list_starts_late/2",
+      "kind": "list_starts_late",
+      "statement": "The encoded section 10.1 prints its subdivisions from (b); it prints no (a).",
+      "site": "10.1",
+      "target": "section 10.1",
+      "proved_by": "VancouverLaw.Gen.Bylaw14606.lists_start_late",
+      "source_url": null,
+      "retrieved_at": null,
+      "legal_review": "pending"
+    }
+  ]
+}

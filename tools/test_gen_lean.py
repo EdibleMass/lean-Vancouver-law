@@ -164,6 +164,44 @@ class Words(unittest.TestCase):
             gen_lean.place(inst["sections"], inst["text"])
 
 
+class Printed(unittest.TestCase):
+    """A by-law printed with a cover, headings, a schedule, lists that open
+    late, and citations of the by-law it amends."""
+
+    def test_module_states_the_printed_theorems(self):
+        words = load("d-words.json")
+        text, summary, faults = gen_lean.module_for(load("e-printed.json"), "e-printed.json",
+                                                    None, None, {99001: words})
+        self.assertIn("import VancouverLaw.Gen.FixtureWords", text)
+        self.assertIn('def cover : List String := ["CITY OF VANCOUVER", "BY-LAW NO. 99002"]', text)
+        for thm in ("headings_ok", "headings_count", "lists_start_late", "amended_named",
+                    "amendedResolved_ok", "amendedNoSection_ok"):
+            self.assertIn(f"theorem {thm} : ", text)
+        self.assertIn("citationName = amendedName", text)
+        p = summary["proved"]
+        self.assertEqual((p["headings"], p["lists_starting_late"], p["designators_not_printed"],
+                          p["amended_resolved"], p["amended_fault_no_section"]), (3, 2, 2, 1, 1))
+        self.assertTrue(p["amended_bylaw_named_as_encoded"])
+        self.assertEqual(sorted(f["kind"] for f in faults),
+                         ["amended_no_section", "list_starts_late", "list_starts_late"])
+        late = [f["statement"] for f in faults if f["kind"] == "list_starts_late"]
+        self.assertEqual(late, ["The encoded section 1.2 prints its subdivisions from (b); "
+                                "it prints no (a).",
+                                "The encoded section 1.2(c) prints its subdivisions from (ii); "
+                                "it prints no (i)."])
+
+    def test_amended_bylaw_not_encoded_is_not_checked(self):
+        text, summary, _ = gen_lean.module_for(load("e-printed.json"), "e-printed.json", None)
+        self.assertNotIn("amended", text)
+        self.assertNotIn("amended_resolved", summary["proved"])
+
+    def test_late_list_that_disagrees_with_the_sections_stops_the_generator(self):
+        inst = load("e-printed.json")
+        inst["lists_opening_late"][0]["not_printed"] = ["(c)"]       # (c) is printed
+        with self.assertRaises(SystemExit):
+            gen_lean.module_for(inst, "e-printed.json", None)
+
+
 class GeneratedFilesCurrent(unittest.TestCase):
     def test_committed_lean_matches_data(self):
         for rel, text in gen_lean.build().items():
@@ -307,6 +345,30 @@ class KernelRejectsBadSorting(unittest.TestCase):
         good = "titleOf VancouverLaw.Gen.Catalogue.entries number = none"
         self.assertIn(good, files[rel])
         files[rel] = files[rel].replace(good, good.replace("none", "some citationName"))
+        self.assertNotEqual(self.scratch(files).returncode, 0)
+
+    def test_heading_before_no_section_fails(self):
+        files = gen_lean.build(FIX)
+        rel = "VancouverLaw/Gen/FixturePrinted.lean"
+        good = '⟨"body", "1.2", "subheading", ["Lists"]⟩'
+        self.assertIn(good, files[rel])
+        files[rel] = files[rel].replace(good, good.replace("1.2", "1.3"))
+        self.assertNotEqual(self.scratch(files).returncode, 0)
+
+    def test_printed_designator_claimed_missing_fails(self):
+        files = gen_lean.build(FIX)
+        rel = "VancouverLaw/Gen/FixturePrinted.lean"
+        good = '⟨"1.2(c)", "body", "1.2", "(c)(i)", 0, 1, 0⟩'
+        self.assertIn(good, files[rel])
+        files[rel] = files[rel].replace(good, good.replace("(c)(i)", "(c)(ii)"))
+        self.assertNotEqual(self.scratch(files).returncode, 0)
+
+    def test_amended_fault_moved_into_resolved_fails(self):
+        files = gen_lean.build(FIX)
+        rel = "VancouverLaw/Gen/FixturePrinted.lean"
+        good = '⟨"1.1", "body", "2", "(b)(i)", 0, 1, 2⟩'
+        self.assertIn(good, files[rel])
+        files[rel] = files[rel].replace(good, good + ',\n  ⟨"1.1", "body", "7", "", 0, 0, 0⟩')
         self.assertNotEqual(self.scratch(files).returncode, 0)
 
     def test_resolvable_reference_listed_as_fault_fails(self):

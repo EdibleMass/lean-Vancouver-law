@@ -40,7 +40,15 @@ A by-law has a fourth list, its words (`VancouverLaw/Text.lean`):
 The module also holds the by-law's number, the name it gives itself for
 citation, its long title, the lines above section 1 and below the last section
 (`front`, `back`), what was not read (`notRead`, for example an image page),
-and the City's copyright notice (`notice`; see [NOTICE.md](NOTICE.md)).
+and the City's copyright notice (`notice`; see [NOTICE.md](NOTICE.md)). A
+by-law printed with a cover also has the cover's lines (`cover`) and its
+headings:
+
+- **`Heading`** — words that stand before a section and belong to no
+  provision: a centred "SECTION 6" with its title, a heading at the margin
+  over one section ("Utilities"), or a schedule's title and the words before
+  its first section; with the context and number of the section it stands
+  before.
 
 The Charter's words are not encoded. Even with a by-law's words, this is an
 audit of structure: numbering, references, definitions, and which words sit
@@ -67,6 +75,9 @@ the values and accepts only if it comes out `true`.
 | `paras_count`, `paras_ok` | how many passages are encoded, and `allPlaced table paras = true` | every passage sits at an encoded section, and at a subdivision printed under it when it names one (`allPlaced_sound`) |
 | `provisions_worded` | `heads paras = keysOf secs` | the first passages of the provisions, in document order, are exactly the encoded sections and their printed paths, in the order the structure lists them. So every section and every path has words (`worded_sound`), and no passage opens a provision the structure lacks |
 | `catalogue_title` | `titleOf entries number = some citationName` (or the title found, or `none`) | the City's list has an entry with the by-law's number, and its title is the name the by-law gives itself for citation. The list's numbers are proved unique, so there is one such entry |
+| `headings_count`, `headings_ok` | for a by-law with headings: how many, and `headingsPlaced secs headings = true` | every heading stands before an encoded section of its context (`headingsPlaced_sound`) |
+| `lists_start_late`, `lateMissing_count` | for a by-law with a list that opens after its first designator: `allResolve table lateFirst = true ∧ allNoSub secs lateMissing = true` | the first designator printed in each such list is encoded, and the ones before it are printed nowhere under that section |
+| `amended_named`, `amendedResolved_ok`, `amendedNoSection_ok`, `amendedNoSub_ok`, `amendedPlaceholderHits_eq` and counts | for an amending by-law whose target is encoded: that by-law's number and citation name, then the four reference checks against its sections | as for the Charter, with the amended by-law's table |
 
 The words checks do not look at the words: they say where each passage sits
 and that every provision has one. Whether the words are the source's words is
@@ -230,10 +241,12 @@ also the one fault record this project has triaged as a parser artefact.
 The City's PDFs tag nothing: no section elements, no defined-term marks. So
 everything here is read out of the page, and the whole of it is trusted code.
 It works on the word positions `pdftotext -bbox-layout` reports (poppler
-24.02.0 for the 39 by-laws read so far). It reads one layout: "BY-LAW NO. n"
-at the top, numbered sections, the enacting words, and "ENACTED" with the
-signatures at the end. The City's printed layout with a cover page and
-"SECTION n" headings (14514, 14606) is not read yet, nor is a scan (9283).
+24.02.0 for the 40 by-laws read so far). It reads two layouts. The plain one
+has "BY-LAW NO. n" at the top, numbered sections, the enacting words, and
+"ENACTED" with the signatures at the end. The City's printed layout (14606)
+adds a cover page, "SECTION n" headings, numbers such as 2.1, and schedules
+after the signatures. A scan (9283) is not read, nor is a by-law that sets out
+another instrument's articles in that instrument's own numbering (14514).
 
 **Read from the page geometry.**
 
@@ -242,25 +255,64 @@ signatures at the end. The City's printed layout with a cover page and
   used. Two pieces share a row when their tops or their bottoms agree within
   2 points: in 12655 three designators are set in a larger font than their
   words and share only the bottom edge. A row's position is its bottom edge.
-- *Page numbers.* A page's last row, if it is nothing but that page's own
-  number, is dropped as a page number (12655, pages 2 and 3).
-- *Sections.* A row that starts with "N." alone at the left margin opens
-  section N; its words start a tab stop further in. The first must be 1, and
-  no number may repeat or go down. A skipped number is not caught.
+- *Cover.* The by-law's own first line is the last "BY-LAW NO. n" before the
+  enacting words. If it is not the first row, it must open its page, and the
+  pages before it must print "BY-LAW NO. n": they are the cover (and table of
+  contents), kept word for word, a line to each row (14606, page 1).
+- *Page numbers.* A page's last row, if it is nothing but that page's printed
+  number, is dropped as a page number. Pages are numbered from the page after
+  the cover: 12655 prints 2 and 3 on its pages 2 and 3, and 14606 prints 11
+  on its page 12.
+- *Sections.* A row that starts with "N." (or "N.M", with no closing dot, in
+  the printed layout) alone at the left margin opens section N; its words
+  start a tab stop further in. The first must be 1 or 1.1, and no number may
+  repeat or go down; N.M must follow N.(M−1), or be N.1 when N changes. A
+  skipped whole number is not caught.
+- *Headings* (printed layout only). A centred "SECTION n" and the centred rows
+  under it (its title) stand over the sections numbered n, n.1, n.2, …: a
+  section under it with another leading number stops the run. A single piece
+  at the margin directly above a section's number is a heading over that
+  section ("Fire Safety Systems"). Where sections wrap to the margin, it must
+  also follow a gap wider than 1.5 line steps, or a section's last line would
+  pass for one. Each heading is kept, word for word, with the section it stands
+  before; one that no section follows stops the run. Centred means one piece,
+  more than 18 points in from the margin, its middle within 8 points of the
+  page's middle.
+- *Preamble.* "PREAMBLE" straight after the enacting words, closed by the
+  enacting words printed again, is kept in the front word for word: a
+  paragraph to each row that starts at the margin or with a designator.
 - *Subdivisions.* A row that starts with "(x)" opens a subdivision of the
   deepest open provision whose words start at the designator's x position.
   This is how "(i)" is told apart: lined up with the letters it is the letter
   i, lined up with a paragraph's words it is the numeral i. Each designator
-  must follow its sibling ((a) then (b); (i) then (ii)), and a list must start
-  at its first designator.
+  must follow its sibling ((a) then (b); (i) then (ii)).
+- *Lists that open late.* A list may open after its first designator only
+  where the designator's shape leaves no doubt of its kind: (b), (ii) or (2),
+  but not (v) or (x), each of which could be a letter or a numeral. The list is
+  recorded with the designators it does not print, checked by the kernel
+  against the structure, and listed as a fault (14606: 7.8(b) opens at (ii),
+  10.1 at (b); both are so printed).
+- *Designators out of line.* A designator in line with no open provision is
+  read as its elder sibling's successor if its words start where the
+  sibling's words start, it sits between the parent's column and those words,
+  and exactly one open list fits. It is listed for review (14606: 7.8(c),
+  4.5 points right of (a) and (b)).
+- *Definition items.* A designator one tab stop in from a definition
+  ("“owner’s agent” means: (a) …, or (b) …") is an item of the definition. It
+  is kept in the definition's words, as the Charter's are, and is not a
+  subdivision of the section; its path goes in the section's `in_definitions`
+  so that a fault record citing it can say so.
 - *Continuation.* A row with no designator continues the current passage
-  and must start where that passage's lines start; a section's own words wrap
-  back to the margin.
+  and must start where that passage's lines start. A section's own words wrap
+  back to the margin (the plain layout, 14514) or under themselves (14606):
+  the first section that wraps decides, for the whole by-law. Where they wrap
+  under themselves, a new passage at the margin stops the run.
 - *Passages.* A gap between rows more than 1.5 times the line step starts a
   new passage. The line step is the smallest gap between rows of at least 8
-  points (12.6 in 37 files, 12.45 in 13298, 11.88 in 12655). A line step read
-  too small cuts a sentence into two passages; this happened in 12655 while
-  rows were measured by their tops, and was caught by hand. The script results
+  points (12.6 in 37 files, 12.45 in 13298, 12.03 in 14606, 11.88 in
+  12655). A line step read too small cuts a sentence into two passages; this
+  happened in 12655 while rows were measured by their tops, and was caught by
+  hand. The script results
   now list, for review, every provision without subdivisions whose words fall
   into more than one passage (other than definitions): only 14600 s. 2, which
   quotes replacement text with its own headings. A definition head also starts a new passage
@@ -274,15 +326,25 @@ signatures at the end. The City's printed layout with a cover page and
   than 0.8 points apart, which were printed touching (a superscript "th", a
   change of font inside "Fraser"). A row that ends in a letter and a hyphen
   is joined to the next with no space, keeping the hyphen ("by-" / "law"). A
-  word hyphenated only to break the line would keep a stray hyphen; the three
-  rows that end in a hyphen in the 39 files are all inside compounds
-  ("non-grant", "by-laws").
+  word hyphenated only to break the line would keep a stray hyphen; the four
+  rows that end in a hyphen in the 40 files are all inside compounds
+  ("non-grant", "by-laws", "By-law").
 - *Front and back.* Everything above section 1 is the front (by-law number,
   long title, enacting words). The back runs from "ENACTED" to the line that
   is "City Clerk" or "Acting City Clerk", the last of the signatures. Both are
   kept word for word and not parsed.
-- *Attachments.* A page after the signatures is an attachment, such as the
-  plan of a designation by-law. Its words, if any, are counted and named in
+- *Schedules.* If the first page after the signatures opens with a centred
+  "SCHEDULE X", each page that does starts a schedule (A, B, … in order), its
+  title the centred rows under that line. A schedule set out as numbered
+  sections is read as provisions in its own context ("Schedule A"); its
+  heading, title and any words before its first section are kept as headings
+  of its first section. A schedule with a row of more than two pieces is a
+  table, and one with nothing past its title is a picture: either is set aside,
+  named in `notRead` and left out of the fidelity check (14606's Schedule B, a
+  fee table). In a schedule, "section 1 of this Schedule" and relative
+  citations are the schedule's own; any other section citation is the by-law's.
+- *Attachments.* Otherwise a page after the signatures is an attachment, such
+  as the plan of a designation by-law. Its words, if any, are counted and named in
   `notRead`, not read (12654's drawn plan has a 20-character caption). More
   than 100 characters there could be a schedule, so the run stops instead.
 - *Pages with no text* (the plan of a designation by-law) are counted and
@@ -292,7 +354,8 @@ signatures at the end. The City's printed layout with a cover page and
 
 - *Defined terms:* a passage that opens “term” means / mean / includes /
   include. Scope from the lead-in ("In this By-law:").
-- *Citation name:* from section 1, "… for citation, is the “…”".
+- *Citation name:* from section 1, "… for citation, is the “…”" or "… may be
+  cited as the “…”" (14606).
 - *References:* `tools/refs.py`, as for the Charter. "section 455 of the
   Vancouver Charter" is checked against the encoded Charter. Two citations in
   each grant by-law say "subsection (b)" and "subsection (p)" (or "(o)", in
@@ -303,8 +366,14 @@ signatures at the end. The City's printed layout with a cover page and
   indicated provisions of [the] … No. n.", every citation outside section 1,
   quoted replacement text included, is read as a citation of by-law n, not of
   this one: "In section 10, Council strikes out …" cites 14514's section 10.
-  These are recorded under `amends` and not yet checked: 14514 and 14606 are
-  not encoded. Section 1 that speaks of amending in other words stops the run.
+  They are recorded under `amends`, and when the amended by-law is encoded
+  the kernel checks them against it: 14759's citation of 14606's section 7.11
+  resolves. 14600's citations wait for 14514. Section 1 that speaks of
+  amending in other words stops the run.
+- *Another instrument's articles.* A passage that opens "Article 1.2.2.2." is
+  a building code's numbering, set out by a by-law that relaxes or amends it
+  (14514, section 3.6). Read as plain words it would lose its structure, and
+  its "(a)" would be taken for this by-law's paragraph, so the run stops.
 - *Names of other instruments:* a run of capitalised words ending in "Act",
   "By-law" or "Charter", with a year in front if one is printed there and the
   number if "No. n" follows; quoted text set aside. Recorded with whether the
@@ -315,19 +384,24 @@ signatures at the end. The City's printed layout with a cover page and
 must equal `pdftotext -raw` output for the same file with all whitespace
 removed: nothing dropped, doubled or reordered. Only what the parser set aside
 on purpose is taken out of the `-raw` text first: the pages after the
-signatures, and on a page whose number was dropped, the one line of `-raw`
-that is that number (the run stops if there is not exactly one). All 39 files
-pass. This compares two modes of the same extractor, so it cannot catch a
+signatures that were not read (attachments, and schedules set aside as
+tables or pictures), and on a page whose number was dropped, the one line of
+`-raw` that is that number (the run stops if there is not exactly one). A
+cover, headings and a schedule that was read are compared like the rest. All
+40 files pass. This compares two modes of the same extractor, so it cannot catch a
 glyph the text layer itself gets wrong. Nor can it catch words cut into the
 wrong passages, which is why the review list above exists.
 
 **Stops rather than guesses.** A wrong section number, a skipped designator, a
-list that does not start at its first designator, a designator or a row in no
+list that opens on a designator of doubtful kind, a designator or a row in no
 known column, a missing "ENACTED" or "City Clerk", words after the signatures
-on their page, more than 100 characters on a page after them, unrecognised
-words about amending in section 1, a first line other than "BY-LAW NO. n", a
-file whose SHA-256 differs from the manifest: each ends the run with an
-error. Over many files, a file the program stops on is skipped, with nothing
+on their page, more than 100 characters on a page after them that does not
+open a schedule, schedules out of order, unrecognised words about amending in
+section 1, no "BY-LAW NO. n" before the enacting words, a cover that does not
+print the number, a heading that no section follows, a section under the wrong
+"SECTION n", a PREAMBLE not closed by the enacting words, another
+instrument's articles, a file whose SHA-256 differs from the manifest: each
+ends the run with an error. Over many files, a file the program stops on is skipped, with nothing
 of it encoded, and listed with the reason in
 `results/script/bylaws-not-read.json`; a file that was read before and now
 stops ends the run with nothing written. Tested on synthetic pages in
@@ -366,6 +440,8 @@ retrieval time, and `legal_review: pending`.
 | `duplicate_section` | the same context and number are encoded more than once |
 | `duplicate_subdivision` | the same path is printed more than once under one section |
 | `duplicate_definition` | the same term is defined more than once with the same stated scope |
+| `charter_…`, `amended_…` | the first three kinds, for a citation of the Charter or of the by-law this one amends, against that instrument's encoded sections |
+| `list_starts_late` | a list of subdivisions is encoded from (b) or (ii), and no (a) or (i) is printed under that section |
 
 A `placeholder_target` is often intended: "as that section read immediately
 before its repeal" is ordinary drafting. It is recorded because a reader

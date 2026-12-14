@@ -25,7 +25,12 @@ Read from the page geometry (pdftotext -bbox-layout):
   * a line with no number belongs to the provision whose words start at
     its x position (a section's own words wrap back to the margin). A
     larger gap between lines starts a new passage: a definition, or words
-    that follow a provision's subdivisions.
+    that follow a provision's subdivisions;
+  * the printed layout (14606): a cover page before the body, page numbers
+    one less than the PDF's, sections numbered N.M under centred
+    "SECTION n" headings, headings at the margin, and schedules that open
+    with a centred "SCHEDULE X" at the top of a page. A schedule that is a
+    table is set aside, not read.
 
 Read out of the words (patterns; can be wrong, can miss things):
   * defined terms: a passage that opens “term” means / mean / includes;
@@ -33,7 +38,8 @@ Read out of the words (patterns; can be wrong, can miss things):
     ("In this By-law:");
   * citations of provisions, of the Charter and of other instruments
     (tools/refs.py), and names of other instruments;
-  * the citation name, from section 1 ("... for citation, is the “...”").
+  * the citation name, from section 1 ("... for citation, is the “...”",
+    or "... may be cited as the “...”").
 
 Checked by this program, and recorded in results/script/:
   * every designator follows its sibling in order ((a), (b), ...; (i), (ii), ...);
@@ -73,12 +79,20 @@ NOTICE = ("Text of a City of Vancouver by-law. © City of Vancouver. Reproduced 
           "An electronic copy as published by the City, not an official version.")
 
 TOL = 3.0           # points: two x positions closer than this are the same column
+TAB = 36.0          # points: one tab stop
+CENTRE_TOL = 8.0    # points: a piece whose middle is this close to the page's middle is centred
 ABUT = 0.8          # points: words closer than this were printed with no space between
 SEC_NUM = re.compile(r"(\d+(?:\.\d+)?[A-Z]{0,2})\.")
+SEC_DEC = re.compile(r"(\d+\.\d+[A-Z]{0,2})")     # "2.1": a printed by-law's number, no dot after
+DECIMAL = re.compile(r"(\d+)\.(\d+)")
+PART = re.compile(r"SECTION (\d+)")                # a printed by-law's heading over sections n.1, n.2, ...
+SCHEDULE = re.compile(r"SCHEDULE ([A-Z])")
+BYLAW_NO = re.compile(r"BY-LAW NO\. (\d+)")
+ARTICLE = re.compile(r"Article \d+(?:\.\d+)+\.")   # a building code's numbering, not a by-law's
 DESIG = re.compile(r"\(([0-9]+|[a-z]{1,4}|[A-Z]{1,4})\)")
 DEF_HEAD = re.compile(r"“([^”]+)”\s+(?:means|mean|includes|include)\b")
 NOTE = re.compile(r"(?:\[(?:Repealed|Not in force)\b[^\]]*\]\s*)+")
-CITATION = re.compile(r"for citation, is the “([^”]+)”")
+CITATION = re.compile(r"(?:for citation, is|may be cited as) the “([^”]+)”")
 CLERK = re.compile(r"(?:Acting )?City Clerk")     # the last line of the signatures
 AMENDS = re.compile(r"This by-law amends the indicated provisions of (?:the )?(.+) No\. (\d+)\.")
 ATTACHED_MAX = 100  # characters: more text than this after the signatures stops the run
@@ -98,7 +112,8 @@ Seg = collections.namedtuple("Seg", "x x1 text")
 Row = collections.namedtuple("Row", "page y segs")
 
 ATTRS = r'xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"'
-PAGE_RE = re.compile(r"<page\b[^>]*>(.*?)</page>", re.S)
+PAGE_RE = re.compile(r"<page\b([^>]*)>(.*?)</page>", re.S)
+WIDTH_RE = re.compile(r'\bwidth="([\d.]+)"')
 LINE_RE = re.compile(r"<line " + ATTRS + r">(.*?)</line>", re.S)
 WORD_RE = re.compile(r"<word " + ATTRS + r">(.*?)</word>", re.S)
 
@@ -116,19 +131,21 @@ def pdftotext_version():
 
 
 def read_bbox(xhtml):
-    """Pages of lines of words, from `pdftotext -bbox-layout`. A regular
-    expression, not an XML parser: the input is that program's output,
-    and no entity or DOCTYPE in it is ever resolved."""
-    pages = []
+    """Pages of lines of words, and each page's width, from `pdftotext
+    -bbox-layout`. A regular expression, not an XML parser: the input is
+    that program's output, and no entity or DOCTYPE in it is ever resolved."""
+    pages, widths = [], []
     for pm in PAGE_RE.finditer(xhtml):
+        wm = WIDTH_RE.search(pm.group(1))
+        widths.append(float(wm.group(1)) if wm else None)
         lines = []
-        for lm in LINE_RE.finditer(pm.group(1)):
+        for lm in LINE_RE.finditer(pm.group(2)):
             words = [Word(float(a), float(b), float(c), float(d), html.unescape(t))
                      for a, b, c, d, t in WORD_RE.findall(lm.group(5))]
             if words:
                 lines.append(words)
         pages.append(lines)
-    return pages
+    return pages, widths
 
 
 def line_text(words, count):
@@ -196,8 +213,42 @@ def next_of(d, kind):
     return None
 
 
+def late_kind(d):
+    """The kind of list a designator other than the first can open, when
+    its shape leaves no doubt: a number, a letter that is not also a Roman
+    numeral (i, v, x), or a Roman numeral of more than one letter. None
+    otherwise."""
+    if d.isdigit():
+        return "num"
+    if d in ROMAN and len(d) > 1:
+        return "roman"
+    if len(d) == 1 and d.isalpha() and d.lower() not in "ivx":
+        return "upper" if d.isupper() else "alpha"
+    return None
+
+
+def before_in_list(d, kind):
+    """The designators of a list of this kind that come before d."""
+    if kind == "num":
+        return [str(k) for k in range(1, int(d))]
+    if kind == "roman":
+        return ROMAN[:ROMAN.index(d)]
+    first = "A" if kind == "upper" else "a"
+    return [chr(c) for c in range(ord(first), ord(d))]
+
+
 def path_str(path):
     return "".join(f"({d})" for _, d in path)
+
+
+def row_text(row):
+    return " ".join(s.text for s in row.segs)
+
+
+def sec_number(text):
+    """A section's label from its number as printed ("4." or "2.1"), or None."""
+    m = SEC_NUM.fullmatch(text) or SEC_DEC.fullmatch(text)
+    return m.group(1) if m else None
 
 
 # -- the provisions ----------------------------------------------------
@@ -214,71 +265,64 @@ class Node:
 
 
 class Bylaw:
-    def __init__(self, number):
+    def __init__(self, number, widths=()):
         self.number = number
+        self.widths = list(widths)  # each page's width, for telling a centred heading
         self.count = collections.Counter()
         self.sections, self.passages = [], []
-        self.front, self.back = [], []
+        self.cover, self.front, self.back = [], [], []
         self.defs, self.refs, self.charter_refs = [], [], []
         self.external, self.unfixed, self.old_style, self.misses = [], [], [], []
         self.named = []
-        self.attached = {}          # page -> characters of text after the signatures
+        self.attached = {}          # page -> characters of text after the signatures, not read
+        self.set_aside_why = {}     # page -> why a page after the signatures is not read
         self.page_numbers = []      # pages whose printed page number was dropped
+        self.page_offset = 0        # printed page number = page - this (the cover is not counted)
         self.amends = None          # {"name", "number"} when this by-law amends another
         self.amended_refs = []      # citations of the amended by-law's provisions
+        self.headings = []          # words that stand before a section: headings, a schedule's title
+        self.pending = []           # headings read and waiting for their section
+        self.part = None            # n of the "SECTION n" heading the sections stand under
+        self.printed = {}           # id(section) -> its number as printed: "4." or "2.1"
+        self.section_wrap = None    # where a section's own words wrap: "margin" or "words"
+        self.late_lists = []        # lists that open after their first designator
+        self.out_of_line = []       # designators printed off their column, for review
 
     # rows -> provisions and passages
 
     def read(self, rows):
         body = self.read_front(rows)
-        stack, prev = [], None
-        # The line step: the smallest gap between rows on a page. Gaps under 8 points
-        # are not line breaks (a raised superscript set as its own row).
-        gaps = [b.y - a.y for a, b in zip(body, body[1:]) if a.page == b.page and b.y - a.y >= 8.0]
-        step = min(gaps) if gaps else 0.0
-        self.line_step = step
-        for k, row in enumerate(body):
-            text = " ".join(s.text for s in row.segs)
-            if text.startswith("ENACTED by Council"):
-                self.read_back(body[k:])
-                break
-            head = row.segs[0]
-            if len(row.segs) > 2:
-                self.count["rows_in_more_than_two_pieces"] += 1
-            rest = " ".join(s.text for s in row.segs[1:])
-            tab = len(row.segs) > 1 and row.segs[1].x - head.x > 15
-            if tab and SEC_NUM.fullmatch(head.text) and abs(head.x - self.margin) < TOL:
-                stack = [self.open_section(SEC_NUM.fullmatch(head.text).group(1),
-                                           row.segs[1].x, rest, row)]
-            elif tab and DESIG.fullmatch(head.text):
-                if not stack:
-                    raise Unrecognised(f"designator {head.text} before any section, page {row.page}")
-                stack = self.open_subdivision(stack, DESIG.fullmatch(head.text).group(1),
-                                              head.x, row.segs[1].x, rest, row)
-            else:
-                if not stack:
-                    raise Unrecognised(f"words before any section, page {row.page}: {text[:50]!r}")
-                new_block = prev is None or row.page != prev.page or row.y - prev.y > 1.5 * step
-                stack = self.plain(stack, row, head.x, text, new_block)
-            prev = row
-        else:
+        texts = [row_text(r) for r in body]
+        k = next((i for i, t in enumerate(texts) if t.startswith("ENACTED by Council")), None)
+        if k is None:
             raise Unrecognised("no 'ENACTED by Council' line: the end of the by-law was not found")
-        self.finish_sections()
-
-    def read_back(self, rows):
-        """ENACTED ... / the signatures, ending at the City Clerk's line.
-        A page after that is an attachment (the plan of a designation
-        by-law): its words, if any, are counted and not read. More than a
-        few words there could be a schedule, so the run stops instead."""
-        texts = [" ".join(s.text for s in r.segs) for r in rows]
-        end = next((j for j, t in enumerate(texts) if CLERK.fullmatch(t)), None)
+        end = next((j for j in range(k, len(texts)) if CLERK.fullmatch(texts[j])), None)
         if end is None:
             raise Unrecognised("no 'City Clerk' line after 'ENACTED': the end of the "
                                "signatures was not found")
-        self.back = texts[:end + 1]
-        after = rows[end + 1:]
-        if any(r.page == rows[end].page for r in after):
-            raise Unrecognised(f"words after the signatures on page {rows[end].page}")
+        self.back = texts[k:end + 1]
+        after = body[end + 1:]
+        if any(r.page == body[end].page for r in after):
+            raise Unrecognised(f"words after the signatures on page {body[end].page}")
+        schedules = self.schedules_in(after)
+        tables = {r.page for sch in schedules if sch["set_aside"] for r in sch["rows"]}
+        # The line step: the smallest gap between rows on a page. Gaps under 8 points
+        # are not line breaks (a raised superscript set as its own row). A schedule
+        # set out as a table has its own spacing and is not measured.
+        gaps = [b.y - a.y for a, b in zip(body, body[1:])
+                if a.page == b.page and b.y - a.y >= 8.0 and a.page not in tables]
+        self.line_step = min(gaps) if gaps else 0.0
+        self.read_provisions(body[:k], "body")
+        if schedules:
+            self.read_schedules(schedules)
+        else:
+            self.read_attachments(after)
+        self.finish_sections()
+
+    def read_attachments(self, after):
+        """A page after the signatures is an attachment (the plan of a
+        designation by-law): its words, if any, are counted and not read.
+        More than a few words there could be a schedule, so the run stops."""
         chars = collections.Counter()
         for r in after:
             chars[r.page] += sum(len(squeeze(s.text)) for s in r.segs)
@@ -288,43 +332,226 @@ class Bylaw:
                                    f"of text: a schedule? not read by this program")
             self.attached[page] = n
 
+    def centred(self, row):
+        """One piece, in the middle of the page and away from the margin: a heading."""
+        if len(row.segs) != 1 or not self.widths or self.widths[row.page - 1] is None:
+            return False
+        s = row.segs[0]
+        return s.x - self.margin > TAB / 2 \
+            and abs((s.x + s.x1) / 2 - self.widths[row.page - 1] / 2) <= CENTRE_TOL
+
+    def opens_section(self, row):
+        head = row.segs[0]
+        return len(row.segs) > 1 and row.segs[1].x - head.x > 15 \
+            and abs(head.x - self.margin) < TOL and sec_number(head.text) is not None
+
+    def schedules_in(self, after):
+        """Pages after the signatures whose first line is a centred
+        "SCHEDULE X": the schedules, each running to the next. Its title is
+        the centred lines under that one. A schedule whose lines hold more
+        than two pieces is a table, and one with no lines past its title is
+        a picture; both are set aside, not read. [] if the first page after
+        the signatures does not open with such a line."""
+        def head_of(i):
+            r = after[i]
+            m = SCHEDULE.fullmatch(row_text(r)) if self.centred(r) else None
+            return m if m and (i == 0 or after[i - 1].page != r.page) else None
+        if not after or head_of(0) is None:
+            return []
+        out = []
+        for i, r in enumerate(after):
+            m = head_of(i)
+            if m:
+                out.append({"letter": m.group(1), "rows": [r]})
+            else:
+                out[-1]["rows"].append(r)
+        letters = [s["letter"] for s in out]
+        if letters != [chr(ord("A") + i) for i in range(len(out))]:
+            raise Unrecognised(f"schedules lettered {letters}, not A, B, ... in order")
+        for sch in out:
+            rows = sch["rows"]
+            j = 1
+            while j < len(rows) and self.centred(rows[j]):
+                j += 1
+            sch["title"] = [row_text(r) for r in rows[1:j]]
+            sch["content"] = rows[j:]
+            table = any(len(r.segs) > 2 for r in sch["content"])
+            sch["set_aside"] = "a table" if table else "no text past its title" \
+                if not sch["content"] else None
+        return out
+
+    def read_schedules(self, schedules):
+        for sch in schedules:
+            ctx = f"Schedule {sch['letter']}"
+            name = ctx + (f" ({' '.join(sch['title'])})" if sch["title"] else "")
+            if sch["set_aside"]:
+                chars = collections.Counter()
+                for r in sch["rows"]:
+                    chars[r.page] += sum(len(squeeze(s.text)) for s in r.segs)
+                for page, n in sorted(chars.items()):
+                    self.attached[page] = n
+                    self.set_aside_why[page] = f"{name}, {sch['set_aside']}"
+                continue
+            content = sch["content"]
+            first = next((i for i, r in enumerate(content) if self.opens_section(r)), None)
+            if first is None:
+                raise Unrecognised(f"{ctx}: no numbered section")
+            self.pending.append({"ctx": ctx, "kind": "schedule",
+                                 "lines": [row_text(sch["rows"][0])] + sch["title"]})
+            if first:
+                if any(len(r.segs) > 1 for r in content[:first]):
+                    raise Unrecognised(f"{ctx}: words in columns before its first section")
+                self.pending.append({"ctx": ctx, "kind": "lead_in",
+                                     "lines": [row_text(r) for r in content[:first]]})
+            self.part = None
+            self.read_provisions(content[first:], ctx)
+
     def read_front(self, rows):
-        """BY-LAW NO. n / the long title / THE COUNCIL ... enacts as follows:"""
-        texts = [" ".join(s.text for s in r.segs) for r in rows]
-        m = re.fullmatch(r"BY-LAW NO\. (\d+)", texts[0]) if texts else None
-        if not m:
-            raise Unrecognised(f"first line is not 'BY-LAW NO. n': {texts[:1]}")
-        if int(m.group(1)) != self.number:
-            raise Unrecognised(f"the file prints by-law number {m.group(1)}, not {self.number}")
+        """BY-LAW NO. n / the long title / THE COUNCIL ... enacts as follows:
+        In a printed by-law a cover (and a table of contents) comes first;
+        the by-law's own first line then opens a later page."""
+        texts = [row_text(r) for r in rows]
         k = next((i for i, t in enumerate(texts)
                   if t.startswith("THE COUNCIL OF THE CITY OF VANCOUVER")), None)
-        if k is None or k < 2:
+        starts = [i for i in range(k if k is not None else min(1, len(texts)))
+                  if BYLAW_NO.fullmatch(texts[i])]
+        if not starts:
+            raise Unrecognised(f"first line is not 'BY-LAW NO. n': {texts[:1]}")
+        i = starts[-1]
+        if int(BYLAW_NO.fullmatch(texts[i]).group(1)) != self.number:
+            raise Unrecognised(f"the file prints by-law number "
+                               f"{BYLAW_NO.fullmatch(texts[i]).group(1)}, not {self.number}")
+        if i:
+            if rows[i - 1].page == rows[i].page:
+                raise Unrecognised(f"'BY-LAW NO. n' on page {rows[i].page} has words above it")
+            if not any(f"BY-LAW NO. {self.number}" in t for t in texts[:i]):
+                raise Unrecognised("the pages before 'BY-LAW NO. n' do not print its number")
+            self.cover = texts[:i]
+            self.count["cover_pages"] = rows[i].page - 1
+        if k is None or k < i + 2:
             raise Unrecognised("no enacting formula after the title")
         if not texts[k].endswith("enacts as follows:"):
             raise Unrecognised(f"enacting formula not on one line: {texts[k]!r}")
-        self.front = [texts[0], " ".join(texts[1:k]), texts[k]]
+        self.front = [texts[i], " ".join(texts[i + 1:k]), texts[k]]
         self.long_title = self.front[1]
         self.margin = rows[k].segs[0].x
+        if k + 1 < len(texts) and texts[k + 1] == "PREAMBLE":
+            # PREAMBLE / its words / the enacting formula again: kept in the front, a
+            # paragraph to each line that starts at the margin or with a designator.
+            again = next((j for j in range(k + 2, len(texts)) if texts[j] == texts[k]), None)
+            if again is None or any(PART.fullmatch(t) or self.opens_section(r)
+                                    for t, r in zip(texts[k + 1:again], rows[k + 1:again])):
+                raise Unrecognised("a PREAMBLE not closed by the enacting formula")
+            for r in rows[k + 1:again]:
+                if abs(r.segs[0].x - self.margin) < TOL or DESIG.fullmatch(r.segs[0].text):
+                    self.front.append(row_text(r))
+                else:
+                    self.front[-1] += " " + row_text(r)
+            self.front.append(texts[again])
+            self.count["preamble_lines"] = again - k - 1
+            k = again
         return rows[k + 1:]
 
+    def read_provisions(self, rows, ctx):
+        stack, prev = [], None
+        k = 0
+        while k < len(rows):
+            row = rows[k]
+            text = row_text(row)
+            head = row.segs[0]
+            if len(row.segs) > 2:
+                self.count["rows_in_more_than_two_pieces"] += 1
+            rest = " ".join(s.text for s in row.segs[1:])
+            tab = len(row.segs) > 1 and row.segs[1].x - head.x > 15
+            if self.cover and self.centred(row) and PART.fullmatch(text):
+                # "SECTION 6" / "UTILITIES AND FIRE SAFETY SYSTEMS", centred over sections 6.1, 6.2, ...
+                j = k + 1
+                while j < len(rows) and self.centred(rows[j]) and not PART.fullmatch(row_text(rows[j])):
+                    j += 1
+                if j == k + 1:
+                    raise Unrecognised(f"no title under {text!r}, page {row.page}")
+                self.part = int(PART.fullmatch(text).group(1))
+                self.pending.append({"ctx": ctx, "kind": "part",
+                                     "lines": [row_text(r) for r in rows[k:j]]})
+                stack, prev, k = [], None, j
+                continue
+            if self.cover and len(row.segs) == 1 and abs(head.x - self.margin) < TOL \
+                    and k + 1 < len(rows) and self.opens_section(rows[k + 1]) \
+                    and (self.section_wrap == "words" or k == 0 or rows[k - 1].page != row.page
+                         or row.y - rows[k - 1].y > 1.5 * self.line_step):
+                # "Fire Safety Systems": a heading at the margin over the next section. Where
+                # sections wrap to the margin, only after a wider gap: not a section's last line.
+                self.pending.append({"ctx": ctx, "kind": "subheading", "lines": [text]})
+                stack, prev, k = [], None, k + 1
+                continue
+            if self.opens_section(row):
+                stack = [self.open_section(sec_number(head.text), head.text, row.segs[1].x,
+                                           rest, row, ctx)]
+            elif self.pending:
+                raise Unrecognised(f"{self.pending[-1]['lines'][0]!r} is not followed by a "
+                                   f"numbered section, page {row.page}: {text[:50]!r}")
+            elif tab and DESIG.fullmatch(head.text):
+                if not stack:
+                    raise Unrecognised(f"designator {head.text} before any section, page {row.page}")
+                d = DESIG.fullmatch(head.text).group(1)
+                cur = self.passages[-1]
+                if "term" in cur and abs(head.x - (cur["col"] + TAB)) < TOL \
+                        and not any(abs(n.child_col - head.x) < TOL for n in stack):
+                    self.definition_item(cur, d, row.segs[1].x, f"{head.text} {rest}", row)
+                else:
+                    stack = self.open_subdivision(stack, d, head.x, row.segs[1].x, rest, row)
+            else:
+                if not stack:
+                    raise Unrecognised(f"words before any section, page {row.page}: {text[:50]!r}")
+                if ARTICLE.match(text):
+                    # Another instrument's provisions, set out in its own numbering (the
+                    # articles a by-law relaxes or amends): read as plain words they would
+                    # lose their structure, and their "(a)" would be taken for this one's.
+                    raise Unrecognised(f"{text[:60]!r}, page {row.page}, in section "
+                                       f"{stack[0].sec['label']}: another instrument's article, "
+                                       f"set out in its own numbering; not read by this program")
+                new_block = prev is None or row.page != prev.page \
+                    or row.y - prev.y > 1.5 * self.line_step
+                stack = self.plain(stack, row, head.x, text, new_block)
+            prev = row
+            k += 1
+        if self.pending:
+            raise Unrecognised(f"{self.pending[-1]['lines'][0]!r} is followed by no section")
+
     def passage(self, node, text, wrap, row, term=None):
-        p = {"node": node, "text": text, "wrap": wrap, "page": row.page}
+        p = {"node": node, "text": text, "wrap": wrap,
+             "col": wrap if wrap is not None else node.child_col, "page": row.page}
         if term is not None:
             p["term"] = term
         self.passages.append(p)
         return p
 
-    def open_section(self, label, col, text, row):
-        if self.sections:
-            last = self.sections[-1]["label"]
+    def open_section(self, label, printed, col, text, row, ctx):
+        same = [s["label"] for s in self.sections if s["ctx"] == ctx]
+        where = "" if ctx == "body" else f" of {ctx}"
+        if same:
+            last = same[-1]
             if lead(label) < lead(last) or label == last:
-                raise Unrecognised(f"section {label} after section {last}, page {row.page}")
-        elif label != "1":
-            raise Unrecognised(f"the first section is numbered {label}")
-        sec = {"ctx": "body", "label": label, "placeholder": False, "subs": [], "dead": []}
+                raise Unrecognised(f"section {label} after section {last}{where}, page {row.page}")
+            dm, dl = DECIMAL.fullmatch(label), DECIMAL.fullmatch(last)
+            if dm and (int(dm.group(2)) != int(dl.group(2)) + 1 if dl and lead(label) == lead(last)
+                       else dm.group(2) != "1"):
+                raise Unrecognised(f"section {label} after section {last}{where}, page {row.page}")
+        elif label not in ("1", "1.1"):
+            raise Unrecognised(f"the first section{where} is numbered {label}")
+        if self.part is not None and lead(label) != self.part:
+            raise Unrecognised(f"section {label} under the heading SECTION {self.part}, "
+                               f"page {row.page}")
+        sec = {"ctx": ctx, "label": label, "placeholder": False, "subs": [], "dead": []}
         self.sections.append(sec)
+        self.printed[id(sec)] = printed
+        for h in self.pending:
+            self.headings.append({**h, "before": label})
+        self.pending = []
         node = Node(sec, [], col)
-        self.passage(node, text, self.margin, row)
+        # A section's own words wrap to the margin or under themselves; which, is
+        # learnt from its first wrapped line (`continues`).
+        self.passage(node, text, None, row)
         return node
 
     def open_subdivision(self, stack, d, x, col, text, row):
@@ -332,14 +559,20 @@ class Bylaw:
             if abs(stack[depth].child_col - x) < TOL:
                 break
         else:
-            raise Unrecognised(f"designator ({d}) at x={x:.1f}, page {row.page}, lines up with "
-                               f"no open provision")
+            depth = self.out_of_line_parent(stack, d, x, col, row)
         parent = stack[depth]
         if parent.kind is None:
             kind = first_of(d)
             if kind is None:
-                raise Unrecognised(f"({d}) opens a list under {parent.sec['label']}"
-                                   f"{path_str(parent.path)}, page {row.page}")
+                kind = late_kind(d)
+                if kind is None:
+                    raise Unrecognised(f"({d}) opens a list under {parent.sec['label']}"
+                                       f"{path_str(parent.path)}, page {row.page}")
+                # "(b)" with no "(a)": recorded, and checked by the kernel against the structure.
+                self.late_lists.append({"ctx": parent.sec["ctx"], "label": parent.sec["label"],
+                                        "parent": path_str(parent.path), "first": f"({d})",
+                                        "not_printed": [f"({e})" for e in before_in_list(d, kind)],
+                                        "page": row.page})
             parent.kind = kind
         elif d != next_of(parent.last, parent.kind):
             raise Unrecognised(f"({d}) follows ({parent.last}) under {parent.sec['label']}"
@@ -350,19 +583,71 @@ class Bylaw:
         self.passage(node, text, col, row)
         return stack[:depth + 1] + [node]
 
+    def out_of_line_parent(self, stack, d, x, col, row):
+        """A designator in line with no open provision, whose words start
+        where its elder sibling's words start and which is that sibling's
+        successor, between the parent's column and its words: printed a
+        little off its column. Read as the successor and listed for review.
+        Stops unless exactly one open list fits."""
+        fits = [depth for depth in range(len(stack) - 1)
+                if stack[depth].kind is not None
+                and abs(stack[depth + 1].child_col - col) < TOL
+                and d == next_of(stack[depth].last, stack[depth].kind)
+                and stack[depth].child_col < x < col]
+        if len(fits) != 1:
+            raise Unrecognised(f"designator ({d}) at x={x:.1f}, page {row.page}, lines up with "
+                               f"no open provision")
+        parent = stack[fits[0]]
+        self.out_of_line.append({"site": self.site_of(parent.sec, path_str(parent.path) + f"({d})"),
+                                 "x": round(x, 1), "column": round(parent.child_col, 1),
+                                 "page": row.page})
+        return fits[0]
+
+    def definition_item(self, p, d, col, text, row):
+        """"(a) any person ..." one tab in from a definition: an item of the
+        definition, kept in its words (as in the Charter: MODEL.md), not a
+        subdivision of the provision."""
+        items = p.setdefault("items", [])
+        if not items:
+            kind = first_of(d)
+            if kind is None:
+                raise Unrecognised(f"({d}) opens the items of the definition of “{p['term']}”, "
+                                   f"page {row.page}")
+            p["item_kind"] = kind
+        elif d != next_of(items[-1], p["item_kind"]):
+            raise Unrecognised(f"({d}) follows ({items[-1]}) in the definition of "
+                               f"“{p['term']}”, page {row.page}")
+        items.append(d)
+        self.join(p, text)
+        p["wrap"], p["page"] = col, row.page
+        node = p["node"]
+        node.sec.setdefault("in_definitions", []).append(path_str(node.path) + f"({d})")
+        self.count["definition_items"] += 1
+
+    def continues(self, p, x):
+        """Whether a line at x can carry on passage p's words."""
+        if p["wrap"] is not None:
+            return abs(x - p["wrap"]) < TOL
+        for how, col in (("margin", self.margin), ("words", p["node"].child_col)):
+            if abs(x - col) < TOL and self.section_wrap in (None, how):
+                self.section_wrap, p["wrap"] = how, col
+                return True
+        return False
+
     def plain(self, stack, row, x, text, new_block):
         cur = self.passages[-1]
         dm = DEF_HEAD.match(text)
         if dm is not None and re.search(r"([.;:]|\band|\bor)$", cur["text"].rstrip()):
             new_block = True        # a definition after one that ended, even with no wider gap
         if not new_block:
-            if abs(x - cur["wrap"]) >= TOL:
+            if not self.continues(cur, x):
+                wrap = cur["wrap"] if cur["wrap"] is not None else self.margin
                 raise Unrecognised(f"line at x={x:.1f}, page {row.page}, continues a passage "
-                                   f"whose lines start at x={cur['wrap']:.1f}: {text[:50]!r}")
+                                   f"whose lines start at x={wrap:.1f}: {text[:50]!r}")
             self.join(cur, text)
             return stack
-        if row.page != cur["page"] and dm is None and abs(x - cur["wrap"]) < TOL \
-                and not cur["text"].rstrip().endswith((".", ";", ":")):
+        if row.page != cur["page"] and dm is None \
+                and not cur["text"].rstrip().endswith((".", ";", ":")) and self.continues(cur, x):
             self.count["passages_continued_across_a_page"] += 1
             self.join(cur, text)
             cur["page"] = row.page
@@ -371,7 +656,7 @@ class Bylaw:
             if abs(stack[depth].child_col - x) < TOL:
                 break
         else:
-            if abs(x - self.margin) < TOL:
+            if abs(x - self.margin) < TOL and self.section_wrap != "words":
                 depth = 0           # a new paragraph of the section's own words
             else:
                 raise Unrecognised(f"passage at x={x:.1f}, page {row.page}, lines up with no "
@@ -388,17 +673,21 @@ class Bylaw:
         else:
             p["text"] += " " + text
 
+    @staticmethod
+    def site_of(sec, path=""):
+        return ("" if sec["ctx"] == "body" else sec["ctx"] + " ") + sec["label"] + path
+
     def finish_sections(self):
         """Mark provisions whose only words are a repeal note."""
         by = collections.defaultdict(list)
         for p in self.passages:
-            by[(p["node"].sec["label"], path_str(p["node"].path))].append(p["text"])
+            by[(id(p["node"].sec), path_str(p["node"].path))].append(p["text"])
         for s in self.sections:
-            own = by[(s["label"], "")]
+            own = by[(id(s), "")]
             if not s["subs"] and len(own) == 1 and NOTE.fullmatch(own[0]):
                 s["placeholder"] = True
             for q in s["subs"]:
-                words = by[(s["label"], q)]
+                words = by[(id(s), q)]
                 if len(words) == 1 and NOTE.fullmatch(words[0]):
                     s["dead"].append(q)
 
@@ -408,20 +697,21 @@ class Bylaw:
         leads = {}
         for p in self.passages:
             node = p["node"]
-            label, path = node.sec["label"], path_str(node.path)
-            key = (label, path)
+            ctx, label, path = node.sec["ctx"], node.sec["label"], path_str(node.path)
+            key = (ctx, label, path)
+            here = self.site_of(node.sec, path)
             if "term" in p:
                 lead_in = leads.get(key, "")
                 if re.match(r"In this By-law\b", lead_in, re.I):
                     scope = "By-law"
                 elif re.match(r"In this section\b", lead_in):
-                    scope = f"section {label}"
+                    scope = f"section {here}"
                 else:
-                    scope = f"{label}{path}: {lead_in}" if lead_in else f"{label}{path}"
-                self.defs.append({"term": p["term"], "site": label + path, "scope": scope})
+                    scope = f"{here}: {lead_in}" if lead_in else here
+                self.defs.append({"term": p["term"], "site": here, "scope": scope})
             else:
                 leads.setdefault(key, p["text"])
-            site = label + path + (f' "{p["term"]}"' if "term" in p else "")
+            site = here + (f' "{p["term"]}"' if "term" in p else "")
             misses = []
             for c in refs.find_citations(p["text"], (), misses):
                 self.count["citations_read"] += 1
@@ -437,7 +727,11 @@ class Bylaw:
                     else:
                         self.external.append({**rec, "of": name})
                     continue
-                if self.amends is not None and label != "1":
+                if c.get("of_this") == "schedule" and ctx == "body":
+                    self.unfixed.append({**rec, "quote": quote,
+                                         "why": "'of this Schedule' outside a schedule"})
+                    continue
+                if self.amends is not None and label != "1" and ctx == "body":
                     # "In section 10, Council strikes out ...": the amended by-law's section.
                     target = refs.resolve_relative(c, None, [])
                     if target is None:
@@ -452,11 +746,14 @@ class Bylaw:
                     self.unfixed.append({**rec, "quote": quote,
                                          **({"why": c["unfixed"]} if c.get("unfixed") else {})})
                     continue
+                # In a schedule, "Section 1 of this Schedule" and "paragraph (b)" are the
+                # schedule's own; "section 7.19" is the by-law's.
+                tctx = ctx if c.get("of_this") == "schedule" or c["kind"] != "section" else "body"
                 kind, old = refs.effective_kind(c)
                 if old:
                     self.old_style.append({**rec, "word": c["kind"], "read_as": kind,
                                            "target": f"{target[0]} {target[1]}".strip()})
-                self.refs.append({"site": site, "ctx": "body", "label": target[0],
+                self.refs.append({"site": site, "ctx": tctx, "label": target[0],
                                   "sub": target[1], "cite": c["text"]})
             for _, words in misses:
                 self.misses.append({"site": site, "words": words})
@@ -467,19 +764,27 @@ class Bylaw:
     # checks and output
 
     def words_in_order(self):
-        """Every encoded word in document order, with the numbers and
-        designators that the structure holds put back in front of their words."""
-        out = list(self.front)
-        seen = set()
+        """Every encoded word in document order, with the headings, numbers
+        and designators that the structure holds put back in front of their
+        words, and the signatures before the first schedule."""
+        out = list(self.cover) + list(self.front)
+        before = collections.defaultdict(list)
+        for h in self.headings:
+            before[(h["ctx"], h["before"])] += h["lines"]
+        seen, signed = set(), False
         for p in self.passages:
             node = p["node"]
+            if node.sec["ctx"] != "body" and not signed:
+                out += self.back
+                signed = True
             if not node.path and id(node) not in seen:
-                out.append(node.sec["label"] + ".")
+                out += before[(node.sec["ctx"], node.sec["label"])]
+                out.append(self.printed[id(node.sec)])
             elif node.path and id(node) not in seen:
                 out.append(f"({node.path[-1][1]})")
             seen.add(id(node))
             out.append(p["text"])
-        return out + self.back
+        return out + ([] if signed else self.back)
 
     def split_provisions(self):
         """Provisions with no subdivisions whose words fall into more than one
@@ -497,13 +802,13 @@ class Bylaw:
             parent = any(q.startswith(path) and q != path for q in subs) if path else bool(subs)
             plain = [p for p in ps if "term" not in p]
             if not parent and len(plain) > 1:
-                out.append({"site": node.sec["label"] + path, "passages": len(ps),
+                out.append({"site": self.site_of(node.sec, path), "passages": len(ps),
                             "starts": [p["text"][:50] for p in ps]})
         return out
 
     def text_entries(self):
-        return [{"ctx": "body", "label": p["node"].sec["label"], "path": path_str(p["node"].path),
-                 "text": p["text"]} for p in self.passages]
+        return [{"ctx": p["node"].sec["ctx"], "label": p["node"].sec["label"],
+                 "path": path_str(p["node"].path), "text": p["text"]} for p in self.passages]
 
 
 def lead(label):
@@ -565,7 +870,7 @@ def raw_read(raw, bl):
             continue
         if no in bl.page_numbers:
             lines = text.split("\n")
-            hits = [i for i, line in enumerate(lines) if line.strip() == str(no)]
+            hits = [i for i, line in enumerate(lines) if line.strip() == str(no - bl.page_offset)]
             if len(hits) != 1:
                 raise Unrecognised(f"page {no}: the page number is on {len(hits)} lines of -raw")
             del lines[hits[0]]
@@ -589,13 +894,15 @@ def fidelity(encoded_words, raw):
 
 def parse_bbox(xhtml, number):
     """Everything but the fidelity check, from `pdftotext -bbox-layout` output."""
-    bl = Bylaw(number)
-    pages = read_bbox(xhtml)
+    pages, widths = read_bbox(xhtml)
+    bl = Bylaw(number, widths)
     bl.count["pages"] = len(pages)
     if not any(pages):
         raise Unrecognised(f"no text layer on any of its {len(pages)} pages (a scan?); "
                            f"not read without OCR")
-    bl.read(drop_page_numbers(rows_of(pages, bl.count), bl))
+    rows = rows_of(pages, bl.count)
+    bl.page_offset = cover_pages(rows, number)
+    bl.read(drop_page_numbers(rows, bl))
     first = bl.passages[0]["text"] if bl.passages else ""
     m = AMENDS.fullmatch(first)
     if m:
@@ -606,7 +913,9 @@ def parse_bbox(xhtml, number):
     bl.not_read = sorted(
         [(i, f"page {i}: no text layer (an image); not read")
          for i, lines in enumerate(pages, 1) if not lines] +
-        [(i, f"page {i}: follows the signatures; its {n} characters of text are not read")
+        [(i, f"page {i}: " + (bl.set_aside_why[i] if i in bl.set_aside_why
+                               else "follows the signatures")
+          + f"; its {n} characters of text are not read")
          for i, n in bl.attached.items()])
     bl.not_read = [t for _, t in bl.not_read]
     m = CITATION.search(first)
@@ -614,14 +923,27 @@ def parse_bbox(xhtml, number):
     return bl
 
 
+def cover_pages(rows, number):
+    """How many pages come before the page that opens with the by-law's own
+    "BY-LAW NO. n" (the last one before the enacting formula): 0 unless the
+    by-law is printed with a cover. Its pages are numbered from the one after
+    the cover. read_front checks the rest."""
+    texts = [row_text(r) for r in rows]
+    k = next((i for i, t in enumerate(texts)
+              if t.startswith("THE COUNCIL OF THE CITY OF VANCOUVER")), len(texts))
+    starts = [i for i in range(k) if BYLAW_NO.fullmatch(texts[i])]
+    return rows[starts[-1]].page - 1 if starts else 0
+
+
 def drop_page_numbers(rows, bl):
-    """A page's last row, if it is nothing but that page's own number, is a
-    printed page number: dropped, and the page noted."""
+    """A page's last row, if it is nothing but that page's printed number
+    (its own number, less the cover pages of a printed by-law), is a page
+    number: dropped, and the page noted."""
     last = {}
     for k, r in enumerate(rows):
         last[r.page] = k
     drop = {k for page, k in last.items()
-            if len(rows[k].segs) == 1 and rows[k].segs[0].text == str(page)}
+            if len(rows[k].segs) == 1 and rows[k].segs[0].text == str(page - bl.page_offset)}
     bl.page_numbers = sorted(rows[k].page for k in drop)
     if drop:
         bl.count["page_numbers_dropped"] = len(drop)
@@ -727,14 +1049,19 @@ def main(argv):
             "long_title": bl.long_title,
             "notice": NOTICE,
             "source": source,
+            **({"cover": bl.cover} if bl.cover else {}),
             "front": bl.front,
             "back": bl.back,
             "not_read": bl.not_read,
+            **({"headings": bl.headings} if bl.headings else {}),
             "sections": bl.sections,
             "defs": bl.defs,
             "refs": bl.refs,
             "charter_refs": bl.charter_refs,
             **({"amends": {**bl.amends, "refs": bl.amended_refs}} if bl.amends else {}),
+            **({"lists_opening_late": [{k: x[k] for k in ("ctx", "label", "parent", "first",
+                                                           "not_printed")}
+                                       for x in bl.late_lists]} if bl.late_lists else {}),
             "text": bl.text_entries(),
         }
         os.makedirs(INSTRUMENTS, exist_ok=True)
@@ -766,6 +1093,7 @@ def main(argv):
             "fidelity": bl.fidelity,
             "set_aside_before_the_fidelity_check": {
                 "page_numbers_dropped_on_pages": bl.page_numbers,
+                **({"page_numbers_printed_less": bl.page_offset} if bl.page_offset else {}),
                 "pages_after_the_signatures": sorted(bl.attached),
             },
             "not_read": bl.not_read,
@@ -779,6 +1107,16 @@ def main(argv):
             "citations_read_by_designator_shape": bl.old_style,
             "keywords_with_no_citation_read": bl.misses,
             "for_review_provisions_in_several_passages": bl.split_provisions(),
+            **({"layout": {
+                "cover": "the by-law's own first line opens page "
+                         f"{bl.page_offset + 1}; the {bl.page_offset} page(s) before it are "
+                         "kept word for word as its cover",
+                "sections_wrap": bl.section_wrap,
+                "headings": len(bl.headings),
+                "schedules_read": sorted({s["ctx"] for s in bl.sections if s["ctx"] != "body"}),
+            }} if bl.cover else {}),
+            **({"lists_opening_late": bl.late_lists} if bl.late_lists else {}),
+            **({"for_review_designators_out_of_line": bl.out_of_line} if bl.out_of_line else {}),
         }
         os.makedirs(SCRIPT, exist_ok=True)
         with open(os.path.join(SCRIPT, f"bylaw-{n}.json"), "w", encoding="utf-8") as f:

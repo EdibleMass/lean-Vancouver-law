@@ -6,6 +6,7 @@ import VancouverLaw.Basic
 import VancouverLaw.Text
 import VancouverLaw.Gen.Catalogue
 import VancouverLaw.Gen.Charter
+import VancouverLaw.Gen.Bylaw14606
 
 set_option maxRecDepth 100000
 
@@ -180,5 +181,63 @@ theorem charterPlaceholderHits_eq : placeholderHits VancouverLaw.Gen.Charter.tab
 theorem charterResolved_count : charterResolved.length = 0 := by decide +kernel
 theorem charterNoSection_count : charterNoSection.length = 0 := by decide +kernel
 theorem charterNoSub_count : charterNoSub.length = 0 := by decide +kernel
+
+/-! ## The by-law this one amends
+
+Section 1 names the Abandoned and Vacated Buildings By-law No. 14606.
+Every citation outside section 1 is read as a citation of that by-law
+(MODEL.md), and checked against its own encoded section list. -/
+
+def amendedName : String := "Abandoned and Vacated Buildings By-law"
+def amendedNumber : Nat := 14606
+
+/-- The by-law encoded under that number, and its citation name, which is the name section 1 gives. -/
+theorem amended_named : VancouverLaw.Gen.Bylaw14606.number = amendedNumber ∧ VancouverLaw.Gen.Bylaw14606.citationName = amendedName := ⟨by decide +kernel, by decide +kernel⟩
+
+/-! ### Its citations of that by-law -/
+
+def amendedResolved0 : List Ref := [
+  ⟨"2", "body", "7.11", "", 0, 26, 0⟩
+]
+
+def amendedResolved : List Ref := amendedResolved0
+
+theorem amendedResolved0_ok : allResolve VancouverLaw.Gen.Bylaw14606.table amendedResolved0 = true := by decide +kernel
+
+/-- Every By-law No. 14606 provision this instrument cites is in the encoded by-law No. 14606. -/
+theorem amendedResolved_ok : allResolve VancouverLaw.Gen.Bylaw14606.table amendedResolved = true :=
+  amendedResolved0_ok
+
+def amendedNoSection0 : List Ref := [
+]
+
+def amendedNoSection : List Ref := amendedNoSection0
+
+theorem amendedNoSection0_ok : allNoSection VancouverLaw.Gen.Bylaw14606.secs amendedNoSection0 = true := by decide +kernel
+
+/-- Faults in the encoded text: cited By-law No. 14606 sections that the encoded by-law No. 14606 does not have. -/
+theorem amendedNoSection_ok : allNoSection VancouverLaw.Gen.Bylaw14606.secs amendedNoSection = true :=
+  amendedNoSection0_ok
+
+def amendedNoSub0 : List Ref := [
+]
+
+def amendedNoSub : List Ref := amendedNoSub0
+
+theorem amendedNoSub0_ok : allNoSub VancouverLaw.Gen.Bylaw14606.secs amendedNoSub0 = true := by decide +kernel
+
+/-- Faults in the encoded text: the cited By-law No. 14606 section exists but prints no such subdivision. -/
+theorem amendedNoSub_ok : allNoSub VancouverLaw.Gen.Bylaw14606.secs amendedNoSub = true :=
+  amendedNoSub0_ok
+
+theorem amendedPlaceholderHits0_eq : placeholderHits VancouverLaw.Gen.Bylaw14606.table amendedResolved0 = [] := by decide +kernel
+
+/-- Cited By-law No. 14606 provisions that are only a repeal or not-in-force note, exactly. -/
+theorem amendedPlaceholderHits_eq : placeholderHits VancouverLaw.Gen.Bylaw14606.table amendedResolved = [] :=
+  amendedPlaceholderHits0_eq
+
+theorem amendedResolved_count : amendedResolved.length = 1 := by decide +kernel
+theorem amendedNoSection_count : amendedNoSection.length = 0 := by decide +kernel
+theorem amendedNoSub_count : amendedNoSub.length = 0 := by decide +kernel
 
 end VancouverLaw.Gen.Bylaw14759

@@ -271,10 +271,24 @@ def emit_words(L, inst, summary, catalogue):
     for key, name in (("citation_name", "citationName"), ("long_title", "longTitle")):
         if inst.get(key):
             L.append(f"def {name} : String := {lean_str(inst[key])}")
+    if inst.get("cover"):
+        L.append("/-- The cover of the printed by-law, line by line, before its own first line. -/")
+        L.append("def cover : List String := " + lean_list(lean_str(x) for x in inst["cover"]))
     for key in ("front", "back", "not_read"):
         name = {"not_read": "notRead"}.get(key, key)
         L.append(f"def {name} : List String := " + lean_list(lean_str(x) for x in inst.get(key, [])))
     L.append("")
+    heads = inst.get("headings")
+    if heads:
+        n = emit_chunked(L, "headings", "Heading", [
+            f"⟨{lean_str(h['ctx'])}, {lean_str(h['before'])}, {lean_str(h['kind'])}, "
+            + lean_list(lean_str(x) for x in h["lines"]) + "⟩" for h in heads])
+        emit_all_theorem(L, "headingsPlaced", "secs", "headings", n,
+                         "Every heading stands before an encoded section.")
+        L.append(f"theorem headings_count : headings.length = {len(heads)} := by decide +kernel")
+        L.append("")
+        summary["proved"]["headings"] = len(heads)
+        summary["theorem"]["headings"] = "headings_count, headings_ok"
     placed, n_keys = place(inst["sections"], inst["text"])
     n = emit_chunked(L, "paras", "Para", [para_lit(*x) for x in placed])
     emit_all_theorem(L, "allPlaced", "table", "paras", n,
@@ -309,8 +323,9 @@ def emit_words(L, inst, summary, catalogue):
         summary["theorem"]["city_list_title_is_citation_name"] = "catalogue_title"
 
 
-def module_for(inst, src_name, charter, catalogue=None):
-    """Lean source of one instrument's module, its kernel-layer summary, and its fault records."""
+def module_for(inst, src_name, charter, catalogue=None, encoded=None):
+    """Lean source of one instrument's module, its kernel-layer summary, and its fault records.
+    `encoded` maps by-law numbers to the encoded by-laws, for an amending by-law's citations."""
     mod = inst["module"]
     ns = f"VancouverLaw.Gen.{mod}"
     secs = inst["sections"]
@@ -328,6 +343,10 @@ def module_for(inst, src_name, charter, catalogue=None):
     ext = inst.get("charter_refs")
     if ext is not None:
         imports.append(f"import VancouverLaw.Gen.{charter['module']}")
+    amends = inst.get("amends")
+    amended = (encoded or {}).get(amends["number"]) if amends else None
+    if amended is not None:
+        imports.append(f"import VancouverLaw.Gen.{amended['module']}")
     L += imports + ["", "set_option maxRecDepth 100000", "",
                     f"namespace {ns}", "",
                     f"def title : String := {lean_str(inst['title'])}", ""]
@@ -520,65 +539,141 @@ def module_for(inst, src_name, charter, catalogue=None):
               f"The term \"{b}\" is defined more than once with the same stated scope ({a}).",
               target=b)
 
-    if ext is not None:
-        csecs = f"VancouverLaw.Gen.{charter['module']}.secs"
-        ctable = f"VancouverLaw.Gen.{charter['module']}.table"
-        ch = charter["sections"]
-        c_res, c_nosec, c_nosub = classify(ch, ext)
-        L.append("/-! ## References to the Vancouver Charter\n\n"
-                 "Checked against the Charter's own encoded section list. -/")
+    def cross_check(other, cited, prefix, kind, of_it, the_encoded, heading):
+        """References to another encoded instrument, checked against its own section list."""
+        osecs = f"VancouverLaw.Gen.{other['module']}.secs"
+        otable = f"VancouverLaw.Gen.{other['module']}.table"
+        ch = other["sections"]
+        c_res, c_nosec, c_nosub = classify(ch, cited)
+        P = prefix[0].upper() + prefix[1:]
+        L.append(heading)
         L.append("")
-        n = emit_chunked(L, "charterResolved", "Ref", [ref_lit(*x) for x in c_res])
-        emit_all_theorem(L, "allResolve", ctable, "charterResolved", n,
-                         "Every Charter provision this instrument cites is in the encoded Charter.")
-        n = emit_chunked(L, "charterNoSection", "Ref", [ref_lit(*x) for x in c_nosec])
-        emit_all_theorem(L, "allNoSection", csecs, "charterNoSection", n,
-                         "Faults in the encoded text: cited Charter sections that the "
-                         "encoded Charter does not have.")
-        n = emit_chunked(L, "charterNoSub", "Ref", [ref_lit(*x) for x in c_nosub])
-        emit_all_theorem(L, "allNoSub", csecs, "charterNoSub", n,
-                         "Faults in the encoded text: the cited Charter section exists but "
+        n = emit_chunked(L, f"{prefix}Resolved", "Ref", [ref_lit(*x) for x in c_res])
+        emit_all_theorem(L, "allResolve", otable, f"{prefix}Resolved", n,
+                         f"Every {of_it[0]} provision this instrument cites is in {the_encoded}.")
+        n = emit_chunked(L, f"{prefix}NoSection", "Ref", [ref_lit(*x) for x in c_nosec])
+        emit_all_theorem(L, "allNoSection", osecs, f"{prefix}NoSection", n,
+                         f"Faults in the encoded text: cited {of_it[0]} sections that "
+                         f"{the_encoded} does not have.")
+        n = emit_chunked(L, f"{prefix}NoSub", "Ref", [ref_lit(*x) for x in c_nosub])
+        emit_all_theorem(L, "allNoSub", osecs, f"{prefix}NoSub", n,
+                         f"Faults in the encoded text: the cited {of_it[0]} section exists but "
                          "prints no such subdivision.")
         c_hits = [(r, i) for r, i, _ in c_res if on_placeholder(ch, r, i)]
-        emit_eq_theorem(L, f"placeholderHits {ctable} ", "charterPlaceholderHits",
-                        ("charterResolved", "charterResolved"),
+        emit_eq_theorem(L, f"placeholderHits {otable} ", f"{prefix}PlaceholderHits",
+                        (f"{prefix}Resolved", f"{prefix}Resolved"),
                         [[triple(r["site"], r["label"], r["sub"]) for r, i, _ in part
                           if on_placeholder(ch, r, i)] for part in chunks(c_res)],
                         "placeholderHits_join",
-                        "Cited Charter provisions that are only a repeal or "
+                        f"Cited {of_it[0]} provisions that are only a repeal or "
                         "not-in-force note, exactly.")
-        for name, items in (("charterResolved", c_res), ("charterNoSection", c_nosec),
-                            ("charterNoSub", c_nosub)):
+        for name, items in ((f"{prefix}Resolved", c_res), (f"{prefix}NoSection", c_nosec),
+                            (f"{prefix}NoSub", c_nosub)):
             L.append(f"theorem {name}_count : {name}.length = {len(items)} := by decide +kernel")
         L.append("")
         summary["proved"].update({
-            "charter_resolved": len(c_res),
-            "charter_fault_no_section": len(c_nosec),
-            "charter_fault_no_subdivision": len(c_nosub),
-            "charter_resolved_to_placeholder": len(c_hits),
+            f"{kind}_resolved": len(c_res),
+            f"{kind}_fault_no_section": len(c_nosec),
+            f"{kind}_fault_no_subdivision": len(c_nosub),
+            f"{kind}_resolved_to_placeholder": len(c_hits),
         })
         summary["theorem"].update({
-            "charter_resolved": "charterResolved_count, charterResolved_ok",
-            "charter_fault_no_section": "charterNoSection_count, charterNoSection_ok",
-            "charter_fault_no_subdivision": "charterNoSub_count, charterNoSub_ok",
-            "charter_resolved_to_placeholder": "charterPlaceholderHits_eq",
+            f"{kind}_resolved": f"{prefix}Resolved_count, {prefix}Resolved_ok",
+            f"{kind}_fault_no_section": f"{prefix}NoSection_count, {prefix}NoSection_ok",
+            f"{kind}_fault_no_subdivision": f"{prefix}NoSub_count, {prefix}NoSub_ok",
+            f"{kind}_resolved_to_placeholder": f"{prefix}PlaceholderHits_eq",
         })
-        summary["not_proved"]["charter_references_recorded"] = len(ext)
+        summary["not_proved"][f"{kind}_references_recorded"] = len(cited)
         for r, _, _ in c_nosec:
-            fault("charter_no_section", "charterNoSection_ok",
-                  f"{cites(r)} of the Vancouver Charter; the encoded Charter has no section "
+            fault(f"{kind}_no_section", f"{prefix}NoSection_ok",
+                  f"{cites(r)} of {of_it[1]}; {the_encoded} has no section "
                   f"{r['label']}.", **ref_fields(r), target=target(r))
         for r, i, _ in c_nosub:
-            fault("charter_no_subdivision", "charterNoSub_ok",
-                  f"{cites(r)} of the Vancouver Charter; the encoded Charter's section "
+            fault(f"{kind}_no_subdivision", f"{prefix}NoSub_ok",
+                  f"{cites(r)} of {of_it[1]}; {the_encoded}'s section "
                   f"{r['label']} prints no subdivision {r['sub']}.",
                   **ref_fields(r), target=target(r), **script_note(ch, r, i))
         for r, i in c_hits:
             note = ch[i].get("notes", {}).get("" if ch[i].get("placeholder") else r["sub"], "")
-            fault("charter_placeholder_target", "charterPlaceholderHits_eq",
-                  f"{cites(r)} of the Vancouver Charter, which in the encoded Charter is only "
+            fault(f"{kind}_placeholder_target", f"{prefix}PlaceholderHits_eq",
+                  f"{cites(r)} of {of_it[1]}, which in {the_encoded} is only "
                   f"a note" + (f": {note}" if note else "."),
                   **ref_fields(r), target=target(r))
+
+    if ext is not None:
+        cross_check(charter, ext, "charter", "charter", ("Charter", "the Vancouver Charter"),
+                    "the encoded Charter",
+                    "/-! ## References to the Vancouver Charter\n\n"
+                    "Checked against the Charter's own encoded section list. -/")
+
+    if amended is not None:
+        name = f"{amends['name']} No. {amends['number']}"
+        mod = f"VancouverLaw.Gen.{amended['module']}"
+        L.append(f"/-! ## The by-law this one amends\n\nSection 1 names the {name}.\n"
+                 "Every citation outside section 1 is read as a citation of that by-law\n"
+                 "(MODEL.md), and checked against its own encoded section list. -/")
+        L.append("")
+        L.append(f"def amendedName : String := {lean_str(amends['name'])}")
+        L.append(f"def amendedNumber : Nat := {amends['number']}")
+        L.append("")
+        same = amended.get("citation_name") == amends["name"]
+        if amended.get("citation_name") is None:
+            L.append("/-- A by-law is encoded under that number; it has no citation name. -/")
+            L.append(f"theorem amended_named : {mod}.number = amendedNumber := by decide +kernel")
+        else:
+            L.append("/-- The by-law encoded under that number, and its citation name"
+                     + (", which is the name section 1 gives. -/" if same else
+                        ", which is not the name section 1 gives. -/"))
+            rhs = "amendedName" if same else lean_str(amended["citation_name"])
+            L.append(f"theorem amended_named : {mod}.number = amendedNumber ∧ "
+                     f"{mod}.citationName = {rhs} := ⟨by decide +kernel, by decide +kernel⟩")
+        L.append("")
+        summary["proved"]["amended_bylaw_named_as_encoded"] = same
+        summary["theorem"]["amended_bylaw_named_as_encoded"] = "amended_named"
+        cross_check(amended, [{**r} for r in amends["refs"]], "amended", "amended",
+                    (f"By-law No. {amends['number']}", f"the {name}"),
+                    f"the encoded by-law No. {amends['number']}",
+                    "/-! ### Its citations of that by-law -/")
+
+    late = inst.get("lists_opening_late", [])
+    if late:
+        def where(x):
+            return ("" if x["ctx"] == "body" else x["ctx"] + " ") + x["label"] + x["parent"]
+        firsts = [{"site": where(x), "ctx": x["ctx"], "label": x["label"],
+                   "sub": x["parent"] + x["first"]} for x in late]
+        missing = [{"site": where(x), "ctx": x["ctx"], "label": x["label"],
+                    "sub": x["parent"] + m} for x in late for m in x["not_printed"]]
+        f_res, f_x, f_y = classify(secs, firsts)
+        m_x, m_y, m_nosub = classify(secs, missing)
+        if f_x or f_y or m_x or m_y:
+            sys.exit(f"{src_name}: lists_opening_late disagrees with the sections")
+        L.append("/-! ## Lists that open after their first designator\n\n"
+                 "Subdivisions printed from (b), or from (ii), with no (a) or (i) before "
+                 "them. -/")
+        L.append("")
+        n = emit_chunked(L, "lateFirst", "Ref", [ref_lit(*x) for x in f_res])
+        emit_all_theorem(L, "allResolve", "table", "lateFirst", n,
+                         "The first designator printed in each such list is encoded.")
+        n = emit_chunked(L, "lateMissing", "Ref", [ref_lit(*x) for x in m_nosub])
+        emit_all_theorem(L, "allNoSub", "secs", "lateMissing", n,
+                         "The designators before it are not printed in the encoded section.")
+        L.append("/-- Both together. -/")
+        L.append("theorem lists_start_late : allResolve table lateFirst = true ∧ "
+                 "allNoSub secs lateMissing = true := ⟨lateFirst_ok, lateMissing_ok⟩")
+        L.append(f"theorem lateMissing_count : lateMissing.length = {len(m_nosub)} "
+                 ":= by decide +kernel")
+        L.append("")
+        summary["proved"]["lists_starting_late"] = len(late)
+        summary["proved"]["designators_not_printed"] = len(m_nosub)
+        summary["theorem"]["lists_starting_late"] = "lists_start_late"
+        summary["theorem"]["designators_not_printed"] = "lateMissing_count, lists_start_late"
+        for x in late:
+            what = ("section " + x["label"] + x["parent"]
+                    + ("" if x["ctx"] == "body" else f" of {x['ctx']}"))
+            fault("list_starts_late", "lists_start_late",
+                  f"The encoded {what} prints its subdivisions from {x['first']}; it prints no "
+                  + " or ".join(x["not_printed"]) + ".",
+                  site=where(x), target=what)
 
     for t in inst.get("_triage", []):
         hit = [f for f in faults if f.get("site") == t["site"] and f.get("cite") == t["cite"]
@@ -622,12 +717,13 @@ def build(data_dir=DATA):
     insts = load_instruments(data_dir)
     catalogue = load_catalogue()
     charter = next((i for _, i in insts if i.get("is_charter")), None)
+    encoded = {i["number"]: i for _, i in insts if "number" in i}
     files = {}
     mods = []
     for src, inst in insts:
         if inst.get("charter_refs") is not None and charter is None:
             sys.exit(f"{src} cites the Charter but no instrument is marked is_charter")
-        text, summary, faults = module_for(inst, src, charter, catalogue)
+        text, summary, faults = module_for(inst, src, charter, catalogue, encoded)
         mods.append(inst["module"])
         files[f"VancouverLaw/Gen/{inst['module']}.lean"] = text
         files[f"results/kernel/{inst['id']}.json"] = json.dumps(

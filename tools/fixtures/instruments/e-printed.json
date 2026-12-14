@@ -1,0 +1,40 @@
+{
+  "id": "fixture-printed",
+  "module": "FixturePrinted",
+  "title": "Fixture printed by-law (synthetic, not law)",
+  "number": 99002,
+  "citation_name": "Printed Fixture By-law",
+  "notice": "Synthetic text written for the tests; not law.",
+  "source": {"url": "https://example.invalid/fixture-printed", "retrieved_at": "2000-01-01T00:00:00Z"},
+  "cover": ["CITY OF VANCOUVER", "BY-LAW NO. 99002"],
+  "front": ["BY-LAW NO. 99002", "A By-law printed for fixtures"],
+  "back": ["ENACTED by Council this 1st day of April, 2000"],
+  "headings": [
+    {"ctx": "body", "kind": "part", "lines": ["SECTION 1", "AMENDMENTS"], "before": "1.1"},
+    {"ctx": "body", "kind": "subheading", "lines": ["Lists"], "before": "1.2"},
+    {"ctx": "Schedule A", "kind": "schedule", "lines": ["SCHEDULE A", "Fixtures"], "before": "1"}
+  ],
+  "sections": [
+    {"ctx": "body", "label": "1.1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "1.2", "placeholder": false, "subs": ["(b)", "(c)", "(c)(ii)"], "dead": []},
+    {"ctx": "Schedule A", "label": "1", "placeholder": false, "subs": [], "dead": []}
+  ],
+  "defs": [],
+  "refs": [{"site": "Schedule A 1", "ctx": "Schedule A", "label": "1", "sub": ""}],
+  "amends": {"name": "Fixture By-law", "number": 99001, "refs": [
+    {"site": "1.1", "ctx": "body", "label": "2", "sub": "(b)(i)", "cite": "section 2(b)(i)"},
+    {"site": "1.1", "ctx": "body", "label": "7", "sub": "", "cite": "section 7"}
+  ]},
+  "lists_opening_late": [
+    {"ctx": "body", "label": "1.2", "parent": "", "first": "(b)", "not_printed": ["(a)"]},
+    {"ctx": "body", "label": "1.2", "parent": "(c)", "first": "(ii)", "not_printed": ["(i)"]}
+  ],
+  "text": [
+    {"ctx": "body", "label": "1.1", "path": "", "text": "In section 2(b)(i) and section 7, Council strikes out “one”."},
+    {"ctx": "body", "label": "1.2", "path": "", "text": "Lists:"},
+    {"ctx": "body", "label": "1.2", "path": "(b)", "text": "two;"},
+    {"ctx": "body", "label": "1.2", "path": "(c)", "text": "three:"},
+    {"ctx": "body", "label": "1.2", "path": "(c)(ii)", "text": "ii."},
+    {"ctx": "Schedule A", "label": "1", "path": "", "text": "Section 1 of this Schedule applies."}
+  ]
+}

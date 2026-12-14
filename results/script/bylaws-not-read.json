@@ -13,13 +13,7 @@
       "number": 14514,
       "manifest_id": "bylaw-14514.pdf",
       "sha256": "74fc81aade460fd1e8a9e33c293708e645b75a588c3bb6f6585d481eeb95bd3a",
-      "stopped_at": "first line is not 'BY-LAW NO. n': ['CITY OF VANCOUVER']"
-    },
-    {
-      "number": 14606,
-      "manifest_id": "bylaw-14606.pdf",
-      "sha256": "25a4e3dd4905ee50483256f2880f1b6605b29f76a49971a180ec0bf9043009db",
-      "stopped_at": "first line is not 'BY-LAW NO. n': ['CITY OF VANCOUVER']"
+      "stopped_at": "'Article 1.2.2.2. Storage on the Building Site', page 8, in section 3.6: another instrument's article, set out in its own numbering; not read by this program"
     }
   ]
 }

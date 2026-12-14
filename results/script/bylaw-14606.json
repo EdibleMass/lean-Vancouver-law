@@ -1,0 +1,158 @@
+{
+  "instrument": "bylaw-14606",
+  "layer": "script (not proved)",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "25a4e3dd4905ee50483256f2880f1b6605b29f76a49971a180ec0bf9043009db",
+    "manifest_id": "bylaw-14606.pdf",
+    "received_at": "2026-12-14T08:11:50Z",
+    "how": "uploaded by the maintainer in a working session (file name 14606.pdf); source URL and download time not given"
+  },
+  "extracted_with": "pdftotext version 24.02.0",
+  "counts": {
+    "citations_read": 35,
+    "cover_pages": 1,
+    "definition_items": 2,
+    "lines_joined_at_a_hyphen": 1,
+    "page_numbers_dropped": 1,
+    "pages": 12,
+    "passages_after_the_first": 15,
+    "words_joined_without_space": 1,
+    "sections_encoded": 47,
+    "subdivisions_encoded": 61,
+    "passages_encoded": 123,
+    "definitions_encoded": 12,
+    "references_to_this_instrument": 33,
+    "references_to_the_charter": 2,
+    "citations_of_other_instruments": 0,
+    "citations_of_the_amended_bylaw": 0,
+    "relative_citations_not_fixed": 0,
+    "citations_read_by_designator_shape": 0,
+    "keywords_with_no_citation_read": 0,
+    "instrument_names_read": 10
+  },
+  "line_step_points": 12.03,
+  "fidelity": {
+    "check": "the encoded words, all whitespace removed, equal `pdftotext -raw` output with all whitespace removed",
+    "characters_compared": 15554,
+    "equal": true
+  },
+  "set_aside_before_the_fidelity_check": {
+    "page_numbers_dropped_on_pages": [
+      12
+    ],
+    "page_numbers_printed_less": 1,
+    "pages_after_the_signatures": [
+      12
+    ]
+  },
+  "not_read": [
+    "page 12: Schedule B (Fee Schedule For Vacated Buildings), a table; its 305 characters of text are not read"
+  ],
+  "instrument_names_read": [
+    {
+      "site": "2.1 \"Building By-law\"",
+      "name": "Building By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 14343
+    },
+    {
+      "site": "2.1 \"City Building Inspector\"",
+      "name": "Vancouver Charter",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "2.1 \"City Clerk\"",
+      "name": "Vancouver Charter",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "2.1 \"Standards of Maintenance By-law\"",
+      "name": "Standards of Maintenance By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 5462
+    },
+    {
+      "site": "2.1 \"Untidy Premises By-law\"",
+      "name": "Untidy Premises By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 4548
+    },
+    {
+      "site": "5.1(a)",
+      "name": "Building By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 14343
+    },
+    {
+      "site": "5.2(d)",
+      "name": "Untidy Premises By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 4548
+    },
+    {
+      "site": "5.4",
+      "name": "Standards of Maintenance By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 5462
+    },
+    {
+      "site": "7.6(b)",
+      "name": "Vancouver Building By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "7.6(b)",
+      "name": "Standards of Maintenance By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 5462
+    }
+  ],
+  "other_instruments_cited": [],
+  "relative_citations_not_fixed": [],
+  "citations_read_by_designator_shape": [],
+  "keywords_with_no_citation_read": [],
+  "for_review_provisions_in_several_passages": [],
+  "layout": {
+    "cover": "the by-law's own first line opens page 2; the 1 page(s) before it are kept word for word as its cover",
+    "sections_wrap": "words",
+    "headings": 24,
+    "schedules_read": [
+      "Schedule A"
+    ]
+  },
+  "lists_opening_late": [
+    {
+      "ctx": "body",
+      "label": "7.8",
+      "parent": "(b)",
+      "first": "(ii)",
+      "not_printed": [
+        "(i)"
+      ],
+      "page": 7
+    },
+    {
+      "ctx": "body",
+      "label": "10.1",
+      "parent": "",
+      "first": "(b)",
+      "not_printed": [
+        "(a)"
+      ],
+      "page": 9
+    }
+  ],
+  "for_review_designators_out_of_line": [
+    {
+      "site": "7.8(c)",
+      "x": 112.5,
+      "column": 108.0,
+      "page": 7
+    }
+  ]
+}

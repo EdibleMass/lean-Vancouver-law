@@ -200,6 +200,174 @@ class PageFurniture(unittest.TestCase):
         self.assertTrue(pb.fidelity(bl.words_in_order(), pb.raw_read("\f".join(raw), bl))["equal"])
 
 
+def centre(text, width=612):
+    """A piece set in the middle of the page, as xhtml() lays words out."""
+    w = sum(5 * len(c) for c in text.replace("|", " ").split(" ")) + 2.5 * text.count(" ")
+    return (width / 2 - w / 2, text)
+
+
+# A by-law printed with a cover: page 1 the cover; its own first line opens
+# page 2; "SECTION n" headings; numbers like 2.1; words that wrap under
+# themselves; a schedule set out as provisions and one set out as a table.
+COVER = [(150, [centre("CITY OF VANCOUVER")]), (480, [centre("EXAMPLE THINGS")]),
+         (505, [centre("BY-LAW NO. 99001")]), (600, [centre("April 1, 2000")])]
+PRINTED_2 = [
+    (86, [centre("BY-LAW NO. 99001")]),
+    (126, [centre("A By-law about printed fixtures")]),
+    (176, [(72, "THE COUNCIL OF THE CITY OF VANCOUVER, in public meeting, enacts as follows:")]),
+    (215, [centre("SECTION 1")]),
+    (228, [centre("INTERPRETATION")]),
+    (252, [(72, "1."), (108, "This by-law may be cited as the “Printed Fixture By-law”.")]),
+    (291, [centre("SECTION 2")]),
+    (304, [centre("DEFINITIONS")]),
+    (328, [(72, "2.1"), (108, "In this by-law:")]),
+    (353, [(108, "“agent” means:")]),
+    (378, [(144, "(a)"), (180, "a person named by the owner, or")]),
+    (403, [(144, "(b)"), (180, "a person the City names;")]),
+    (428, [(108, "“owner” means the owner;")]),
+    (453, [(72, "2.2"), (108, "Schedule A forms part of this by-law and its words")]),
+    (466, [(108, "wrap under themselves.")]),
+    (505, [centre("SECTION 3")]),
+    (518, [centre("DUTIES")]),
+    (543, [(72, "Notices")]),
+    (568, [(72, "3.1"), (108, "An owner must:")]),
+    (593, [(108, "(b)"), (144, "keep the property clean;")]),
+    (618, [(108, "(c)"), (144, "post notices as section 2.1 requires; and")]),
+    (643, [(112.5, "(d)"), (144, "follow section 2.2.")]),
+]
+PRINTED_3 = [
+    (86, [centre("SECTION 4")]),
+    (99, [centre("FORCE")]),
+    (124, [(72, "4."), (108, "This by-law comes into force on enactment.")]),
+    (160, [(72, "ENACTED by Council this 1|st day of April, 2000")]),
+    (200, [(362, "Signed"), (490, "“A Person”")]),
+    (213, [(509, "Mayor")]),
+    (250, [(362, "Signed"), (490, "“B Person”")]),
+    (263, [(490, "City Clerk")]),
+]
+SCHEDULE_A = [
+    (86, [centre("SCHEDULE A")]),
+    (111, [centre("Example Requirements")]),
+    (135, [(72, "The following apply to every owner:")]),
+    (160, [(72, "1."), (108, "Boards must be:")]),
+    (185, [(108, "(a)"), (144, "plywood; and")]),
+    (210, [(108, "(b)"), (144, "painted.")]),
+    (235, [(72, "2."), (108, "Fasteners must suit the boards in section 1 of this Schedule.")]),
+]
+SCHEDULE_B = [
+    (86, [centre("SCHEDULE B")]),
+    (111, [centre("Fees")]),
+    (140, [(80, "Item"), (235, "Activity"), (410, "Fee")]),
+    (160, [(85, "1"), (170, "Inspection"), (400, "$10.00")]),
+    (750, [(301, "4")]),            # page 5, numbered from the page after the cover
+]
+PRINTED = (COVER, PRINTED_2, PRINTED_3, SCHEDULE_A, SCHEDULE_B)
+
+
+def raw_of(pages):
+    return "\f".join("\n".join(" ".join(t.replace("|", "") for _, t in pieces)
+                               for _, pieces in page) for page in pages) + "\f"
+
+
+class Printed(unittest.TestCase):
+    def setUp(self):
+        self.bl = parse(PRINTED)
+
+    def test_cover_front_and_page_number(self):
+        bl = self.bl
+        self.assertEqual(bl.cover, ["CITY OF VANCOUVER", "EXAMPLE THINGS", "BY-LAW NO. 99001",
+                                    "April 1, 2000"])
+        self.assertEqual(bl.front[:2], ["BY-LAW NO. 99001", "A By-law about printed fixtures"])
+        self.assertEqual(bl.citation_name, "Printed Fixture By-law")
+        self.assertEqual((bl.page_offset, bl.page_numbers), (1, [5]))
+
+    def test_sections_headings_and_schedules(self):
+        bl = self.bl
+        self.assertEqual([(s["ctx"], s["label"]) for s in bl.sections],
+                         [("body", "1"), ("body", "2.1"), ("body", "2.2"), ("body", "3.1"),
+                          ("body", "4"), ("Schedule A", "1"), ("Schedule A", "2")])
+        self.assertEqual([(h["ctx"], h["before"], h["kind"], h["lines"]) for h in bl.headings], [
+            ("body", "1", "part", ["SECTION 1", "INTERPRETATION"]),
+            ("body", "2.1", "part", ["SECTION 2", "DEFINITIONS"]),
+            ("body", "3.1", "part", ["SECTION 3", "DUTIES"]),
+            ("body", "3.1", "subheading", ["Notices"]),
+            ("body", "4", "part", ["SECTION 4", "FORCE"]),
+            ("Schedule A", "1", "schedule", ["SCHEDULE A", "Example Requirements"]),
+            ("Schedule A", "1", "lead_in", ["The following apply to every owner:"])])
+        self.assertEqual(bl.section_wrap, "words")
+        self.assertIn(("2.2", "", "Schedule A forms part of this by-law and its words wrap "
+                                  "under themselves."), texts(bl))
+
+    def test_definition_items_stay_in_the_definition(self):
+        bl = self.bl
+        self.assertIn(("2.1", "", "“agent” means: (a) a person named by the owner, or (b) a "
+                                  "person the City names;"), texts(bl))
+        self.assertEqual(bl.sections[1]["subs"], [])
+        self.assertEqual(bl.sections[1]["in_definitions"], ["(a)", "(b)"])
+        self.assertEqual([d["term"] for d in bl.defs], ["agent", "owner"])
+
+    def test_list_opening_late_and_designator_out_of_line(self):
+        bl = self.bl
+        self.assertEqual(bl.sections[3]["subs"], ["(b)", "(c)", "(d)"])
+        self.assertEqual([(x["label"], x["first"], x["not_printed"]) for x in bl.late_lists],
+                         [("3.1", "(b)", ["(a)"])])
+        self.assertEqual([(x["site"], x["x"], x["column"]) for x in bl.out_of_line],
+                         [("3.1(d)", 112.5, 108.0)])
+
+    def test_citations_in_a_schedule(self):
+        self.assertEqual([(r["site"], r["ctx"], r["label"]) for r in self.bl.refs],
+                         [("3.1(c)", "body", "2.1"), ("3.1(d)", "body", "2.2"),
+                          ("Schedule A 2", "Schedule A", "1")])
+
+    def test_table_schedule_is_set_aside_and_every_other_word_kept(self):
+        bl = self.bl
+        self.assertEqual(bl.not_read, ["page 5: Schedule B (Fees), a table; its 45 characters "
+                                       "of text are not read"])
+        self.assertTrue(pb.fidelity(bl.words_in_order(), pb.raw_read(raw_of(PRINTED), bl))["equal"])
+        tampered = raw_of(PRINTED).replace("plywood", "pine")
+        self.assertFalse(pb.fidelity(bl.words_in_order(), pb.raw_read(tampered, bl))["equal"])
+
+
+class PrintedVariants(unittest.TestCase):
+    FORMULA = "THE COUNCIL OF THE CITY OF VANCOUVER, in public meeting, enacts as follows:"
+
+    def test_preamble_between_two_enacting_formulas(self):
+        head = [r for r in PRINTED_2 if r[0] <= 176]
+        preamble = [(190, [(72, "PREAMBLE")]), (203, [(72, "Council wishes to:")]),
+                    (216, [(108, "(a)"), (144, "do one thing; and")]),
+                    (229, [(144, "more of it;")]), (242, [(108, "(b)"), (144, "do another.")]),
+                    (255, [(72, self.FORMULA)])]
+        rest = [(y + 60, p) for y, p in PRINTED_2 if y > 176]
+        pages = (COVER, head + preamble + rest, PRINTED_3, SCHEDULE_A, SCHEDULE_B)
+        bl = parse(pages)
+        self.assertEqual(bl.front[2:], [self.FORMULA, "PREAMBLE", "Council wishes to:",
+                                        "(a) do one thing; and more of it;", "(b) do another.",
+                                        self.FORMULA])
+        self.assertEqual(bl.long_title, "A By-law about printed fixtures")
+        self.assertEqual(texts(bl), texts(parse(PRINTED)))
+        self.assertTrue(pb.fidelity(bl.words_in_order(), pb.raw_read(raw_of(pages), bl))["equal"])
+
+    def test_margin_headings_where_sections_wrap_to_the_margin(self):
+        # 2.2 wraps to the margin; a new 2.3 follows its last line with no wider gap, so
+        # that line is 2.2's words, not a heading. "Notices", after a wider gap, is one.
+        page = [(y, [(72, "wrap to the margin.")]) if y == 466 else (y, p)
+                for y, p in PRINTED_2]
+        page = [r for r in page if r[0] <= 466] + [(479, [(72, "2.3"), (108, "More.")])] \
+            + [r for r in page if r[0] > 466]
+        bl = parse((COVER, page, PRINTED_3, SCHEDULE_A, SCHEDULE_B))
+        self.assertEqual(bl.section_wrap, "margin")
+        self.assertIn(("2.2", "", "Schedule A forms part of this by-law and its words wrap to "
+                                  "the margin."), texts(bl))
+        self.assertEqual([(h["before"], h["lines"]) for h in bl.headings if h["kind"] == "subheading"],
+                         [("3.1", ["Notices"])])
+
+    def test_article_of_another_instrument_stops(self):
+        page = PRINTED_2 + [(668, [(144, "Article 3.2.5.12. Automatic Sprinkler Systems")])]
+        with self.assertRaises(pb.Unrecognised) as cm:
+            parse((COVER, page, PRINTED_3, SCHEDULE_A, SCHEDULE_B))
+        self.assertIn("another instrument's article", str(cm.exception))
+
+
 class Amending(unittest.TestCase):
     PAGE = FRONT + [
         (172, [(72, "1."), (108, "This by-law amends the indicated provisions of the 2000 "
@@ -239,9 +407,37 @@ class StopsRatherThanGuesses(unittest.TestCase):
         page = [r if r[1][0][1] != "(b)" else (r[0], [(108, "(z)"), r[1][1]]) for r in PAGE1]
         self.assertStops((page, PAGE2), "(z) follows (a)")
 
-    def test_list_that_does_not_start_at_its_first_designator(self):
-        page = [r if r[1][0][1] != "(a)" else (r[0], [(108, "(b)"), r[1][1]]) for r in PAGE1]
-        self.assertStops((page, PAGE2), "(b) opens a list")
+    def test_list_opening_on_a_designator_of_doubtful_kind(self):
+        # "(v)" could be the letter or the numeral: a list may not open there.
+        page = [r if r[1][0][1] != "(a)" else (r[0], [(108, "(v)"), r[1][1]]) for r in PAGE1]
+        self.assertStops((page, PAGE2), "(v) opens a list")
+
+    def test_words_at_the_margin_where_sections_wrap_under_themselves(self):
+        # After 2.2, and with no section under them: not a heading, and not 2.2's words.
+        page = [r for r in PRINTED_2 if r[0] <= 466] + [(491, [(72, "More words.")])] \
+            + [r for r in PRINTED_2 if r[0] > 466]
+        self.assertStops((COVER, page, PRINTED_3, SCHEDULE_A, SCHEDULE_B), "lines up with no")
+
+    def test_section_under_the_wrong_heading(self):
+        page = [(y, [(72, "4.1") if t == "3.1" else (x, t) for x, t in p]) for y, p in PRINTED_2]
+        self.assertStops((COVER, page, PRINTED_3, SCHEDULE_A, SCHEDULE_B),
+                         "section 4.1 under the heading SECTION 3")
+
+    def test_decimal_sections_in_sequence(self):
+        page = [(y, [(72, "2.3") if t == "2.2" else (x, t) for x, t in p]) for y, p in PRINTED_2]
+        self.assertStops((COVER, page, PRINTED_3, SCHEDULE_A, SCHEDULE_B),
+                         "section 2.3 after section 2.1")
+
+    def test_heading_followed_by_no_section(self):
+        page = [(y, [(x, "SECTION 9") if t == "SECTION 4" else (x, t) for x, t in p])
+                for y, p in PRINTED_3]
+        self.assertStops((COVER, PRINTED_2, page, SCHEDULE_A, SCHEDULE_B),
+                         "under the heading SECTION 9")
+
+    def test_cover_that_does_not_print_the_number(self):
+        cover = [r for r in COVER if "BY-LAW NO." not in r[1][0][1]]
+        self.assertStops((cover, PRINTED_2, PRINTED_3, SCHEDULE_A, SCHEDULE_B),
+                         "do not print its number")
 
     def test_designator_in_no_column(self):
         page = PAGE1 + [(536, [(126, "(f)"), (162, "stray;")])]

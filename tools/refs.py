@@ -274,9 +274,11 @@ def find_citations(text, doc_spans=(), misses=None):
                 else:
                     unfixed = f"'of that {word}' with no {word} cited just before it"
         explicit = said_this
+        of_this = None
         if not said_this:
             if OF_THIS.match(text, cur):
                 explicit = True
+                of_this = OF_THIS.match(text, cur).group(1).lower()
             else:
                 name = named_after(cur)
                 if name is None:
@@ -305,6 +307,8 @@ def find_citations(text, doc_spans=(), misses=None):
                 c["unfixed"] = unfixed
             if explicit:
                 c["explicit"] = True        # "of this Act", "of this section": said outright
+            if of_this == "schedule":
+                c["of_this"] = "schedule"   # "Section 1 of this Schedule": the schedule's own
             out.append(c)
         if cur > end:
             out[-1]["text"] = text[out[-1]["start"]:cur]

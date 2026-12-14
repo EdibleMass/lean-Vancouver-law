@@ -23,7 +23,12 @@
     "charter_resolved": 0,
     "charter_fault_no_section": 0,
     "charter_fault_no_subdivision": 0,
-    "charter_resolved_to_placeholder": 0
+    "charter_resolved_to_placeholder": 0,
+    "amended_bylaw_named_as_encoded": true,
+    "amended_resolved": 1,
+    "amended_fault_no_section": 0,
+    "amended_fault_no_subdivision": 0,
+    "amended_resolved_to_placeholder": 0
   },
   "theorem": {
     "sections": "secs_count",
@@ -45,12 +50,18 @@
     "charter_resolved": "charterResolved_count, charterResolved_ok",
     "charter_fault_no_section": "charterNoSection_count, charterNoSection_ok",
     "charter_fault_no_subdivision": "charterNoSub_count, charterNoSub_ok",
-    "charter_resolved_to_placeholder": "charterPlaceholderHits_eq"
+    "charter_resolved_to_placeholder": "charterPlaceholderHits_eq",
+    "amended_bylaw_named_as_encoded": "amended_named",
+    "amended_resolved": "amendedResolved_count, amendedResolved_ok",
+    "amended_fault_no_section": "amendedNoSection_count, amendedNoSection_ok",
+    "amended_fault_no_subdivision": "amendedNoSub_count, amendedNoSub_ok",
+    "amended_resolved_to_placeholder": "amendedPlaceholderHits_eq"
   },
   "section_uniqueness_check": "one pass (sections_grouped)",
   "not_proved": {
     "references_recorded": 0,
     "note": "The parser recorded this many references. The generator put each in exactly one of the three lists (resolved, no section, no subdivision); that the lists together are the recorded references is a script check.",
-    "charter_references_recorded": 0
+    "charter_references_recorded": 0,
+    "amended_references_recorded": 1
   }
 }

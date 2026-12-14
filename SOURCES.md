@@ -2,7 +2,7 @@
 
 Status at 2026-12-14. The Vancouver Charter has been fetched and read
 first-hand. 42 City by-law PDFs supplied by the maintainer have been assessed
-and 39 of them read,
+and 40 of them read,
 and the City's Terms of Use from a copy of the page the maintainer supplied.
 The City's sites still refuse this project's build container, so nothing has
 been fetched from them, and the gaps are marked rather than filled from memory.
@@ -205,9 +205,9 @@ the URL when it is not known (section 4).
 ### Text-layer quality
 
 The 42 files supplied so far were assessed by the steps below (section 4).
-Three of them may be consolidated copies (9283, 14514, 14606, which carry a
-cover page); none of the three has been read, so whether they are is
-**[not assessed]**. Each new file gets the same recorded assessment before it
+Three carry a cover page (9283, 14514, 14606). The covers of 14514 and 14606
+give the date of enactment and no "consolidated to" date, so they read as
+printed as-enacted copies; for 9283, a scan, **[not assessed]**. Each new file gets the same recorded assessment before it
 is parsed:
 
 1. producer and creation tool (`pdfinfo`), and whether fonts are embedded text
@@ -314,7 +314,7 @@ cached under `src-data/uploads/`, which is not committed.
 | 14285 | BIA grant allocation | 2025 Collingwood Business Improvement Area Grant Allocation By-law | 5 | 2025-03-04 | yes |
 | 14514 | general | 2026 FIFA World Cup By-law | 40 | 2025-11-27 | no |
 | 14600 | amending | A By-law to amend the 2026 FIFA World Cup By-law No. 14514 regarding miscellaneous amendments | 1 | 2026-02-04 | yes |
-| 14606 | general | Abandoned and Vacated Buildings By-law | 12 | 2026-02-04 | no |
+| 14606 | general | Abandoned and Vacated Buildings By-law | 12 | 2026-02-04 | yes (Schedule B, a fee table, set aside) |
 | 14628 | BIA designation | 2026 Dunbar Village BIA Designation By-law | 2 | 2026-03-03 | yes |
 | 14629 | BIA grant allocation | 2026 Dunbar Village Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
 | 14630 | BIA designation | 2026 Hastings Crossing BIA Designation By-law | 2 | 2026-03-03 | yes |
@@ -328,7 +328,7 @@ cached under `src-data/uploads/`, which is not committed.
 
 "Kind" is the City list's grouping (`data/catalogue.csv`), except for the two
 amending by-laws, which are not on the list. 40 of the 42 numbers are on the
-list. For 36 of the 37 encoded by-laws on it, the list's title is the citation
+list. For 37 of the 38 encoded by-laws on it, the list's title is the citation
 name the by-law gives itself in s. 1 (kernel-proved, `catalogue_title`); for
 13937 the list prints "By law" without the hyphen.
 
@@ -351,13 +351,15 @@ name the by-law gives itself in s. 1 (kernel-proved, `catalogue_title`); for
 3. **Characters per page** (non-blank characters of `pdftotext` output).
    Grant allocation by-laws: 4 or 5 pages, 1,655–2,114 on each full page.
    Designation by-laws: 957–994 on page 1. One-page amending
-   by-laws: 745 and 453.
+   by-laws: 745 and 453. 14606: 1,396–2,215 on each full page of its body.
 4. **Plans.** Page 2 of 15 designation by-laws is one image and no text (a
    1700 × 2200 greyscale image; in 13941, 2200 × 1700 in colour). In 12654 the
    plan is drawn as vector graphics, with the caption "Downtown Vancouver BIA"
    as text; the parser counts those 20 characters and does not read them.
 5. **Reading order.** One column; no running headers or footers. Page
-   numbers are printed only in 12655, centred at the foot of pages 2 and 3.
+   numbers are printed only in 12655, centred at the foot of pages 2 and 3,
+   and in 14606, "11" at the foot of its page 12 (counted from the page after
+   the cover).
    `pdftotext` emits a few rows out of top-to-bottom order, next to
    designators, so the parser rebuilds rows from positions. In 12655 three
    designators are set in a larger font than their words and share only their
@@ -367,24 +369,41 @@ name the by-law gives itself in s. 1 (kernel-proved, `catalogue_title`); for
    curly apostrophe; no ligatures, soft hyphens or private-use glyphs. Words
    printed touching are joined without a space: an ordinal suffix ("28" +
    "th") in the enactment line, or a change of font inside a word ("F" +
-   "raser" in 13932). Three rows end in a hyphen, each inside a compound
-   ("non-" / "grant", "by-" / "laws"); the hyphen is kept. 13929's text
-   layer has a stray "_" before "Signed"; it is kept as printed.
-7. **Not parsed:** the plans; 9283; and 14514 and 14606, which are printed
-   in another layout. Each has a cover page ("CITY OF VANCOUVER / BRITISH
-   COLUMBIA", the crest as an image, the title, and "This By-law is printed
-   under and by authority of the Council of the City of Vancouver" with a date:
-   November 26, 2025 for 14514, February 3, 2026 for 14606). 14514 then has a
-   table of contents. The provisions sit under "SECTION n" headings with
-   decimal numbers ("1.1", "2.1"), and definitions have lettered items of their
-   own. The parser does not read this layout yet and stops at the first line.
+   "raser" in 13932). Four rows end in a hyphen, each inside a compound
+   ("non-" / "grant", "by-" / "laws", "By-" / "law"); the hyphen is kept.
+   13929's text layer has a stray "_" before "Signed"; it is kept as printed.
+   14606, s. 6.2(b), reads "a temperature of 5E Celsius": so rendered on the
+   page as well as in the text layer, probably a degree sign lost before the
+   PDF was made. Kept as printed.
+7. **The printed layout: 14514 and 14606.** Each has a cover page ("CITY OF
+   VANCOUVER / BRITISH COLUMBIA", the crest as an image, the title, and "This
+   By-law is printed under and by authority of the Council of the City of
+   Vancouver" with a date: November 26, 2025 for 14514, February 3, 2026 for
+   14606). 14514 then has a table of contents. The provisions sit under
+   centred "SECTION n" headings with numbers such as "2.1", most with a
+   heading at the margin as well, and definitions have lettered items of their
+   own. Schedules follow the signatures. 14606 is read (MODEL.md): its cover
+   and headings are kept word for word, Schedule A (board-up requirements) is
+   read as provisions, and Schedule B, a fee table, is set aside and named in
+   `notRead`. Its fonts are embedded Arial subsets; creator "Acrobat PDFMaker 25
+   for Word". Three things in 14606 are as printed, checked by rendering the
+   pages: 7.8(b) runs (ii), (iii) with no (i); 10.1 runs (b) to (e) with no (a);
+   and 7.8(c) is set about 4.5 points right of (a) and (b).
+8. **Not parsed:** the plans; 9283; Schedule B of 14606; and 14514. From its
+   section 3.6, 14514 sets out articles of the Building By-law in that
+   by-law's own numbering ("Article 1.2.2.2.", sentences "2)", clauses "a)",
+   with "(a)" here and there), and its later sections amend other by-laws by
+   quoting them. The parser stops at the first such article (page 8) rather
+   than flatten that text into section 3.6 or take its "(a)" for 3.6's own.
 
 **Currency.** None of the BIA or amending by-laws carries a "consolidated to"
 date or a bracketed date under the title, which the list page says
 consolidated copies carry. So they are read as as-enacted copies. Whether they
 are the files the City's list links to is **[not assessed]**. The copy of
 14514 is dated November 26, 2025, before 14600 (enacted February 3, 2026)
-amended it. 13632's PDF metadata gives creation and modification on
+amended it. The copy of 14606 is dated February 3, 2026, before 14759
+(enacted July 14, 2026) changed "7.6(b)" to "7.6(d)" in its section 7.11; the
+encoded 14606 is the text before that change. 13632's PDF metadata gives creation and modification on
 2023-03-27, the day before the enactment date it prints; recorded, not
 interpreted.
 
@@ -417,7 +436,8 @@ explicit Charter authority. From the catalogue:
 The first by-laws actually encoded are those the maintainer supplied
 (section 4): mostly short, as-enacted BIA by-laws, not the candidates above.
 12654 is among them. A long by-law with many internal references is still to
-come; 14514 and 14606 are the nearest, once their layout is read.
+come; 14606 (47 sections, 33 references to its own provisions) is the
+longest encoded so far, and 14514 the next, once quoted provisions are read.
 
 ## 6. Open items
 
@@ -426,9 +446,10 @@ come; 14514 and 14606 are the nearest, once their layout is read.
 2. 9283 is a scan with no text layer. Reading it needs OCR, which would put a
    new, error-prone step into the trusted code; not done without the
    maintainer's decision.
-3. 14514 and 14606 are in the printed layout described in section 4; the
-   parser does not read it yet. Once they are encoded, the citations in the
-   amending by-laws 14600 and 14759 can be checked against them.
+3. 14514 sets out another by-law's articles in that by-law's numbering, and
+   quotes the provisions it amends; the parser stops there (section 4, item 8).
+   Reading it needs a model of quoted provisions. 14759's citation of 14606
+   is checked against the encoded 14606; 14600's citations of 14514 wait.
 4. BC Laws: the consolidation's "current to" date is not in the XML. The HTML
    pages or the Tables of Legislative Changes may state it; neither has been
    fetched.

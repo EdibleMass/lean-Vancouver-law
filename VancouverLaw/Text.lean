@@ -144,4 +144,39 @@ theorem worded_sound {ps : List Para} {secs : List Sec} (h : heads ps = keysOf s
     have ⟨p, hp, hh, he⟩ := mem_heads hk
     exact ⟨p, hp, hh, congrArg (·.1) he, congrArg (·.2.1) he, congrArg (·.2.2) he⟩
 
+/-! ## Headings
+
+Words that stand before a section and belong to no provision: in a
+by-law printed with a cover, the centred "SECTION 6" / "UTILITIES AND
+FIRE SAFETY SYSTEMS" over sections 6.1, 6.2, ...; a heading at the
+margin over one section ("Utilities"); and a schedule's title and
+opening words. Each is kept, in document order, with the label of the
+section it stands before. The kernel checks that every heading stands
+before an encoded section (`headingsPlaced`). That the sections under
+"SECTION n" are numbered n, n.1, n.2, ... is a check of the parser's,
+not of the kernel's. -/
+
+/-- One heading. `kind` is `"part"` ("SECTION n" and its title),
+    `"subheading"`, `"schedule"` (a schedule's own heading and title) or
+    `"lead_in"` (a schedule's words before its first section). -/
+structure Heading where
+  ctx : String
+  before : String
+  kind : String
+  lines : List String
+
+/-- The heading stands before a section the structure has. -/
+def Heading.placed (secs : List Sec) (h : Heading) : Bool :=
+  secs.any fun s => s.named h.ctx h.before
+
+def headingsPlaced (secs : List Sec) (hs : List Heading) : Bool :=
+  hs.all (Heading.placed secs)
+
+theorem headingsPlaced_sound {secs : List Sec} {hs : List Heading}
+    (h : headingsPlaced secs hs = true) :
+    ∀ x, x ∈ hs → ∃ s, s ∈ secs ∧ s.ctx = x.ctx ∧ s.label = x.before := by
+  intro x hx
+  have ⟨s, hs', hn⟩ := any_mem (all_mem h x hx)
+  exact ⟨s, hs', Sec.named_iff.mp hn⟩
+
 end VancouverLaw
