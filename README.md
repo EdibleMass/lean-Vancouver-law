@@ -13,22 +13,23 @@ at a provision that exists.
 
 Findings are **faults in the encoded text**. They are never claims that the law
 is wrong: a fault can come from the source file, the parser, or the law, and
-only a lawyer can say which. Each finding carries a source URL, a retrieval
-date and `legal_review: pending`.
+only a lawyer can say which. Each finding carries its source (URL and
+retrieval date, or `null` for a supplied file whose origin was not given, with
+the file's SHA-256) and `legal_review: pending`.
 
-## Status: Phase 1, Charter half of the slice done (2026-12-11)
+## Status: Phase 1, Charter and first five by-laws (2026-12-14)
 
 | Piece | State |
 |---|---|
-| Lean project (Lean 4.33.1, no dependencies), CI | builds in about 40 s; CI green |
-| Core checks and soundness theorems (`VancouverLaw/Basic.lean`) | proved, axiom-free |
+| Lean project (Lean 4.33.1, no dependencies), CI | builds in about 40 s |
+| Core checks and soundness theorems (`VancouverLaw/Basic.lean`, `VancouverLaw/Text.lean`) | proved, axiom-free |
 | **Vancouver Charter** (`VancouverLaw/Gen/Charter.lean`) | **encoded and kernel-checked** — see below |
-| Any by-law | **not encoded** — vancouver.ca refuses the build container; PDFs to come from the maintainer |
-| Charter sections a by-law cites as its authority | not started; needs a by-law |
-| Catalogue of 183 consolidated by-laws (`data/catalogue.csv`) | parsed; counts kernel-checked |
-| Source inventory ([SOURCES.md](SOURCES.md)) | BC Laws read first-hand; City of Vancouver still unread |
+| **Five by-laws** (`VancouverLaw/Gen/Bylaw13632.lean`, `Bylaw13929` to `Bylaw13932`) | **encoded with their text and kernel-checked**, from PDFs the maintainer supplied — see below |
+| Charter sections a by-law cites | the grant by-laws cite s. 455 for a definition; it resolves. None of the five names the Charter section it is made under |
+| Catalogue of 183 consolidated by-laws (`data/catalogue.csv`) | parsed; counts kernel-checked; linked to each encoded by-law |
+| Source inventory ([SOURCES.md](SOURCES.md)) | BC Laws read first-hand; five City PDFs and the City's Terms of Use read from copies the maintainer supplied; City sites still refuse the build container |
 | What is trusted and what is proved ([MODEL.md](MODEL.md)) | written |
-| Licence statement ([NOTICE.md](NOTICE.md)) | King's Printer Licence read; City terms unread |
+| Notices ([NOTICE.md](NOTICE.md)) | King's Printer Licence statement; City of Vancouver copyright notice and Terms of Use URL, carried by every file with by-law text |
 
 ## The Charter slice
 
@@ -74,11 +75,79 @@ definition. None has had legal review.
 
 [MODEL.md](MODEL.md) has the full register.
 
+## The by-law slice
+
+Source: five PDFs uploaded by the maintainer on 2026-12-14. **Their source URLs
+and download times were not given**; the manifest records `null` for both and
+the SHA-256 of each file. Born-digital (from Word), with a text layer on every
+page except the plans. Details in [SOURCES.md](SOURCES.md).
+
+| No. | Citation name |
+|---|---|
+| 13632 | 2023 Robson Street Business Improvement Area Grant Allocation By-law |
+| 13929 | 2024 Chinatown BIA Designation By-law |
+| 13930 | 2024 Chinatown Business Improvement Area Grant Allocation By-law |
+| 13931 | 2024 Fraser Street BIA Designation By-law |
+| 13932 | 2024 Fraser Street Business Improvement Area Grant Allocation By-law |
+
+The by-laws' words are in the repository, under the City's Terms of Use:
+non-commercial use, with the City's copyright notice and the terms' URL
+([NOTICE.md](NOTICE.md)). They are electronic copies, not official versions.
+
+**Kernel-proved** about each encoded by-law (`results/kernel/bylaw-<n>.json`):
+
+| | each grant allocation by-law | each designation by-law |
+|---|---|---|
+| Sections encoded | 8, no number repeated | 5, no number repeated |
+| Subdivision paths encoded | 45 | 0 |
+| Passages of text, each at an encoded provision | 67 | 5 |
+| Provisions whose words are encoded (every section and path, in order) | 53 of 53 | 5 of 5 |
+| Defined terms encoded | 13, none twice | 0 |
+| References to the by-law's own provisions: resolve / don't | 3 / 0 | 2 / 0 |
+| References to the Charter: resolve / don't | 1 / 0 (s. 455) | none |
+| Title on the City's list equals the by-law's own citation name | yes | yes |
+
+No fault records: `count` is 0 in each `results/faults/bylaw-<n>.json`.
+
+**Not proved:**
+
+- That the encoded words are the PDF's words. A script check compares them
+  with what `pdftotext -raw` extracts from the same file, whitespace aside, and
+  they are equal for all five. Both come from the same program, so a fault in
+  the PDF's own text layer would pass.
+- The structure. The PDFs tag nothing; sections, subdivisions and passages are
+  read from where the words sit on the page (`tools/parse_bylaw.py`). The
+  parser stops on anything it does not recognise, and is tested on synthetic
+  pages, but it is trusted code.
+- The plans. Page 2 of each designation by-law is an image with no text: the
+  plan that shows the area designated. It is recorded as not read, so the
+  boundary of each area is not encoded.
+- Anything about meaning: amounts, dates, conditions, who must do what. Only
+  where the words sit, and which provisions they cite.
+
+**Observations** (script results, not proved, `legal_review: pending`):
+
+- Section 3 of each grant by-law makes the grant "Subject to the <area>
+  Business Improvement Area Designation By-Law". No designation by-law is
+  cited by that name: 13929 and 13931 call themselves "2024 Chinatown BIA
+  Designation By-law" and "2024 Fraser Street BIA Designation By-law", and no
+  title on the City's list matches. So the encoding does not link a grant
+  by-law to its designation by-law. Robson Street's designation by-law (13631
+  on the list) was not supplied.
+- The grant by-laws define "business promotion scheme" as defined in section
+  455 of the Vancouver Charter. The encoded Charter has that term among the
+  definitions in s. 455.
+- Two citations in each grant by-law, in 4(q), say "subsection (b)" and
+  "subsection (p)" for lettered paragraphs; they are read as paragraphs 4(b)
+  and 4(p).
+
 ## What is proved, what is only checked
 
 **Kernel-proved** (Lean theorems, `decide +kernel`, no axioms at all):
 
 - about the Charter: the table above;
+- about each by-law: the table above, including that every passage sits at an
+  encoded provision and every provision has words;
 - about the catalogue: 183 entries, numbers unique, lowest 2647, highest 14816,
   and the count in each of the project's five groupings;
 - in general: if `allResolve` holds then every reference in the list names a
@@ -98,6 +167,8 @@ faithfully check:
 
 - `tools/parse_charter.py` — reads the Charter XML into sections, subdivisions,
   definitions and references;
+- `tools/parse_bylaw.py` — reads a by-law PDF's page geometry into sections,
+  subdivisions, passages of text, definitions and references;
 - `tools/refs.py` — finds citations in running text and resolves relative ones
   ("subsection (2)") against the citing provision;
 - `tools/catalogue.py` — reads the City's list into `data/catalogue.csv`;
@@ -124,16 +195,30 @@ python3 tools/catalogue.py --check
 python3 -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
-The step CI does not run, because it contacts the source:
+The steps CI does not run, because they need the source files:
 
 ```sh
 python3 tools/fetch.py charter               # 4 listings + 1 document, 5 s apart, cached
 python3 -I tools/parse_charter.py            # src-data/ -> data/instruments/, results/script/
-python3 tools/gen_lean.py                    # -> VancouverLaw/Gen/, results/kernel/, results/faults/
 python3 -I tools/sample_citations.py         # the 70-citation sample, keeping judgements
 ```
 
-Raw downloads live in `src-data/` (not committed). `data/source-manifest.json`
+For a by-law PDF (needs `pdftotext` from poppler; the City's site refuses
+automated downloads, so the file comes by hand). Use the URL and download time
+when they are known, and `-` for the URL when not:
+
+```sh
+python3 tools/fetch.py add bylaw-13930.pdf - /path/to/13930.pdf --how "supplied by ..."
+python3 -I tools/parse_bylaw.py              # every registered bylaw-<n>.pdf -> data/instruments/, results/script/
+```
+
+Then, for either:
+
+```sh
+python3 tools/gen_lean.py                    # -> VancouverLaw/Gen/, results/kernel/, results/faults/
+```
+
+Raw downloads and supplied files live in `src-data/` (not committed). `data/source-manifest.json`
 records each one's URL, retrieval time and SHA-256, and the parser refuses a
 cached file whose hash differs. If BC Laws has published a newer consolidation,
 the fetch will produce a different hash and different results; that is the

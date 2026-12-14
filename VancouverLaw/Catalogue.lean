@@ -34,4 +34,12 @@ def lowestNumber : List Entry → Nat
 def highestNumber (es : List Entry) : Nat :=
   es.foldl (fun m f => if m < f.number then f.number else m) 0
 
+/-- The title the list prints for a by-law number, if the number is on the list. -/
+def titleOf : List Entry → Nat → Option String
+  | [], _ => none
+  | e :: rest, n =>
+    match Nat.beq e.number n with
+    | true => some e.title
+    | false => titleOf rest n
+
 end VancouverLaw

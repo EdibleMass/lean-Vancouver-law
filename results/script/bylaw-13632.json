@@ -1,0 +1,82 @@
+{
+  "instrument": "bylaw-13632",
+  "layer": "script (not proved)",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "35d111c108a4126e99c5c81d51766c4e416f38048263dcf7514713c189182575",
+    "manifest_id": "bylaw-13632.pdf",
+    "received_at": "2026-12-14T07:49:43Z",
+    "how": "uploaded by the maintainer in a working session (file name 13632.pdf); source URL and download time not given"
+  },
+  "extracted_with": "pdftotext version 24.02.0",
+  "counts": {
+    "citations_read": 4,
+    "pages": 5,
+    "passages_after_the_first": 14,
+    "words_joined_without_space": 1,
+    "sections_encoded": 8,
+    "subdivisions_encoded": 45,
+    "passages_encoded": 67,
+    "definitions_encoded": 13,
+    "references_to_this_instrument": 3,
+    "references_to_the_charter": 1,
+    "citations_of_other_instruments": 0,
+    "relative_citations_not_fixed": 0,
+    "citations_read_by_designator_shape": 2,
+    "keywords_with_no_citation_read": 0,
+    "instrument_names_read": 4
+  },
+  "line_step_points": 12.6,
+  "fidelity": {
+    "check": "the encoded words, all whitespace removed, equal `pdftotext -raw` output with all whitespace removed",
+    "characters_compared": 7938,
+    "equal": true
+  },
+  "not_read": [],
+  "instrument_names_read": [
+    {
+      "site": "2 \"business promotion scheme\"",
+      "name": "Vancouver Charter",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "3",
+      "name": "Robson Street Business Improvement Area Designation By-Law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "4(m)",
+      "name": "Trustee Act",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "4(u)",
+      "name": "Freedom of Information and Protection of Privacy Act",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    }
+  ],
+  "other_instruments_cited": [],
+  "relative_citations_not_fixed": [],
+  "citations_read_by_designator_shape": [
+    {
+      "site": "4(q)",
+      "cite": "subsection (b)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "4 (b)"
+    },
+    {
+      "site": "4(q)",
+      "cite": "subsection (p)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "4 (p)"
+    }
+  ],
+  "keywords_with_no_citation_read": []
+}

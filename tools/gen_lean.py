@@ -32,6 +32,7 @@ What the kernel cannot check is whether data/instruments/*.json says
 what the source says. That is the parsers' job and it is trusted code.
 """
 import argparse
+import csv
 import glob
 import json
 import os
@@ -229,14 +230,101 @@ def target(r):
         + ("" if r["ctx"] == "body" else f" of {r['ctx']}")
 
 
-def module_for(inst, src_name, charter):
+def place(sections, words):
+    """Position hints and head flags for the passages. Untrusted: the kernel
+    re-checks placement (`allPlaced`) and the heads (`provisions_worded`).
+    Stops if the parser's passages and structure disagree, since the
+    theorems would then be false."""
+    first = {}
+    for i, s in enumerate(sections):
+        first.setdefault((s["ctx"], s["label"]), i)
+    out, seen = [], set()
+    for w in words:
+        i = first.get((w["ctx"], w["label"]))
+        if i is None or (w["path"] and w["path"] not in sections[i]["subs"]):
+            sys.exit(f"passage at {w['label']}{w['path']} names no encoded provision")
+        key = (w["ctx"], w["label"], w["path"])
+        out.append((w, i, sections[i]["subs"].index(w["path"]) if w["path"] else 0,
+                    key not in seen))
+        seen.add(key)
+    heads = [(w["ctx"], w["label"], w["path"]) for w, _, _, h in out if h]
+    keys = [k for s in sections
+            for k in [(s["ctx"], s["label"], "")] + [(s["ctx"], s["label"], q) for q in s["subs"]]]
+    if heads != keys:
+        sys.exit("the passages do not open the encoded provisions in order")
+    return out, len(keys)
+
+
+def para_lit(w, i, sub_pos, head):
+    blk, off = divmod(i, CHUNK)
+    return (f"⟨{lean_str(w['ctx'])}, {lean_str(w['label'])}, {lean_str(w['path'])}, "
+            f"{'true' if head else 'false'}, {blk}, {off}, {sub_pos}, {lean_str(w['text'])}⟩")
+
+
+def emit_words(L, inst, summary, catalogue):
+    """The by-law's words, and the theorems that tie them to its structure."""
+    L.append("/-! ## The words\n\n" + inst["notice"] + "\n-/")
+    L.append("")
+    L.append(f"def notice : String := {lean_str(inst['notice'])}")
+    if "number" in inst:
+        L.append(f"def number : Nat := {inst['number']}")
+    for key, name in (("citation_name", "citationName"), ("long_title", "longTitle")):
+        if inst.get(key):
+            L.append(f"def {name} : String := {lean_str(inst[key])}")
+    for key in ("front", "back", "not_read"):
+        name = {"not_read": "notRead"}.get(key, key)
+        L.append(f"def {name} : List String := " + lean_list(lean_str(x) for x in inst.get(key, [])))
+    L.append("")
+    placed, n_keys = place(inst["sections"], inst["text"])
+    n = emit_chunked(L, "paras", "Para", [para_lit(*x) for x in placed])
+    emit_all_theorem(L, "allPlaced", "table", "paras", n,
+                     "Every passage sits at an encoded section, and at a subdivision printed "
+                     "under it when it names one.")
+    L.append(f"theorem paras_count : paras.length = {len(placed)} := by decide +kernel")
+    L.append("")
+    L.append("/-- The first passage of each provision, in document order, opens exactly the "
+             "encoded\n    sections and subdivision paths, in the order the structure lists "
+             "them. -/")
+    L.append("theorem provisions_worded : heads paras = keysOf secs := by decide +kernel")
+    L.append("")
+    summary["proved"]["passages"] = len(placed)
+    summary["theorem"]["passages"] = "paras_count, paras_ok"
+    summary["proved"]["provisions_with_words"] = n_keys
+    summary["theorem"]["provisions_with_words"] = "provisions_worded"
+    if "number" in inst and catalogue is not None:
+        listed = catalogue.get(inst["number"])
+        cite = inst.get("citation_name")
+        L.append("/-- What the City's list of consolidated by-laws prints for this number. -/")
+        if listed is not None and listed == cite:
+            L.append("theorem catalogue_title : titleOf VancouverLaw.Gen.Catalogue.entries number "
+                     "= some citationName := by decide +kernel")
+        else:
+            rhs = "none" if listed is None else f"some {lean_str(listed)}"
+            L.append("theorem catalogue_title : titleOf VancouverLaw.Gen.Catalogue.entries number "
+                     f"= {rhs} := by decide +kernel")
+        L.append("")
+        summary["proved"]["city_list_title"] = listed
+        summary["theorem"]["city_list_title"] = "catalogue_title"
+        summary["proved"]["city_list_title_is_citation_name"] = listed is not None and listed == cite
+        summary["theorem"]["city_list_title_is_citation_name"] = "catalogue_title"
+
+
+def module_for(inst, src_name, charter, catalogue=None):
     """Lean source of one instrument's module, its kernel-layer summary, and its fault records."""
     mod = inst["module"]
     ns = f"VancouverLaw.Gen.{mod}"
     secs = inst["sections"]
     resolved, no_section, no_sub = classify(secs, inst["refs"])
     L = [HEADER.format(src=src_name)]
+    if inst.get("notice"):
+        L.append(f"-- {inst['notice']}\n")
     imports = ["import VancouverLaw.Basic"]
+    words = inst.get("text")
+    on_list = "number" in inst and catalogue is not None
+    if words is not None:
+        imports.append("import VancouverLaw.Text")
+    if on_list:
+        imports.append("import VancouverLaw.Gen.Catalogue")
     ext = inst.get("charter_refs")
     if ext is not None:
         imports.append(f"import VancouverLaw.Gen.{charter['module']}")
@@ -366,6 +454,9 @@ def module_for(inst, src_name, charter):
                     "that the lists together are the recorded references is a script check.",
         },
     }
+
+    if words is not None:
+        emit_words(L, inst, summary, catalogue if on_list else None)
 
     src = inst.get("source", {})
     faults = []
@@ -520,16 +611,23 @@ def load_instruments(data_dir=DATA):
     return out
 
 
+def load_catalogue():
+    """{number: title} from the City's list (data/catalogue.csv)."""
+    with open(os.path.join(ROOT, "data", "catalogue.csv"), encoding="utf-8", newline="") as f:
+        return {int(r["number"]): r["title"] for r in csv.DictReader(f)}
+
+
 def build(data_dir=DATA):
     """Return {relative path: text} for every generated file."""
     insts = load_instruments(data_dir)
+    catalogue = load_catalogue()
     charter = next((i for _, i in insts if i.get("is_charter")), None)
     files = {}
     mods = []
     for src, inst in insts:
         if inst.get("charter_refs") is not None and charter is None:
             sys.exit(f"{src} cites the Charter but no instrument is marked is_charter")
-        text, summary, faults = module_for(inst, src, charter)
+        text, summary, faults = module_for(inst, src, charter, catalogue)
         mods.append(inst["module"])
         files[f"VancouverLaw/Gen/{inst['module']}.lean"] = text
         files[f"results/kernel/{inst['id']}.json"] = json.dumps(

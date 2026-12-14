@@ -10,7 +10,7 @@ reader who wants to doubt a number knows where to look.
 |---|---|---|---|
 | **Kernel-proved** | Lean theorems about the encoded values, checked by the Lean kernel with no axioms | `VancouverLaw/`, summarised in `results/kernel/` and `results/faults/` | As far as the kernel. But each theorem is about the *encoded* values only. |
 | **Script checks** | Counts and lists a Python program printed | `results/script/` | As far as the program. Nothing is proved. |
-| **Trusted code** | The programs that turn a source file into the encoded values | `tools/parse_charter.py`, `tools/refs.py`, `tools/catalogue.py`, and the value-writing part of `tools/gen_lean.py` | A mistake here gives wrong values, which the kernel will then check faithfully. |
+| **Trusted code** | The programs that turn a source file into the encoded values | `tools/parse_charter.py`, `tools/parse_bylaw.py`, `tools/refs.py`, `tools/catalogue.py`, and the value-writing part of `tools/gen_lean.py` | A mistake here gives wrong values, which the kernel will then check faithfully. |
 
 No result moves up a layer. A count in `results/script/` is never quoted as
 proved, and a theorem is never quoted as saying something about the source.
@@ -29,8 +29,22 @@ One instrument is three lists (`VancouverLaw/Basic.lean`):
 - **`Def`** — a defined term: the term, where it is defined, and the scope its
   lead-in states.
 
-The words of the provisions are not encoded. This is an audit of structure:
-numbering, references, definitions. It does not model what the law requires.
+A by-law has a fourth list, its words (`VancouverLaw/Text.lean`):
+
+- **`Para`** — a passage: a run of words that belongs to one provision (a
+  section's own words before its first subdivision, a subdivision's words, a
+  definition, or words that follow a provision's subdivisions), with the
+  provision it belongs to, whether it is that provision's first passage
+  (`head`), a position hint as for a `Ref`, and the words as a string.
+
+The module also holds the by-law's number, the name it gives itself for
+citation, its long title, the lines above section 1 and below the last section
+(`front`, `back`), what was not read (`notRead`, for example an image page),
+and the City's copyright notice (`notice`; see [NOTICE.md](NOTICE.md)).
+
+The Charter's words are not encoded. Even with a by-law's words, this is an
+audit of structure: numbering, references, definitions, and which words sit
+under which provision. It does not model what the law requires.
 
 ## What the kernel proves
 
@@ -49,6 +63,14 @@ the values and accepts only if it comes out `true`.
 | `dupSections_eq` | the exact list of section numbers that occur more than once | an empty list means no two sections share context and number (`dupSections_nil_sound`) |
 | `dupSubs_eq` | the exact list of subdivision paths printed twice under one section | — |
 | `dupDefs_eq` | the exact list of terms defined twice with the same stated scope | — |
+| `charterResolved_ok`, `charterNoSection_ok`, `charterNoSub_ok`, `charterPlaceholderHits_eq` and their counts | for an instrument that cites the Charter: the same four checks as above, against the Charter's encoded sections | as above, with the Charter's table |
+| `paras_count`, `paras_ok` | how many passages are encoded, and `allPlaced table paras = true` | every passage sits at an encoded section, and at a subdivision printed under it when it names one (`allPlaced_sound`) |
+| `provisions_worded` | `heads paras = keysOf secs` | the first passages of the provisions, in document order, are exactly the encoded sections and their printed paths, in the order the structure lists them. So every section and every path has words (`worded_sound`), and no passage opens a provision the structure lacks |
+| `catalogue_title` | `titleOf entries number = some citationName` (or the title found, or `none`) | the City's list has an entry with the by-law's number, and its title is the name the by-law gives itself for citation. The list's numbers are proved unique, so there is one such entry |
+
+The words checks do not look at the words: they say where each passage sits
+and that every provision has one. Whether the words are the source's words is
+the parser's business, and is a script check (below).
 
 The generator puts every recorded reference in exactly one of `resolved`,
 `noSection`, `noSub`. The length of each list is proved. That the three lists
@@ -66,9 +88,11 @@ answers into the theorem statements. The kernel then evaluates the checks
 itself. A wrong answer makes a theorem false and the build fail.
 
 `tools/test_gen_lean.py` shows this on synthetic instruments. It tampers with
-the generated Lean eleven ways (a wrong position, a missing section moved into
+the generated Lean sixteen ways (a wrong position, a missing section moved into
 `resolved`, a resolvable reference listed as missing, an omitted repeat, a
-false uniqueness claim, and so on) and confirms the build fails each time.
+false uniqueness claim, a passage placed at the wrong subdivision, a passage
+dropped or two swapped, a false claim about the City's list, and so on) and
+confirms the build fails each time.
 
 ### How large checks are kept small
 
@@ -201,12 +225,87 @@ readings with a fixed seed. Read against the surrounding words: 69 as written,
 not by a person and not independently; the file says so. The one misreading is
 also the one fault record this project has triaged as a parser artefact.
 
+### `tools/parse_bylaw.py` — a by-law PDF into values and words
+
+The City's PDFs tag nothing: no section elements, no defined-term marks. So
+everything here is read out of the page, and the whole of it is trusted code.
+It works on the word positions `pdftotext -bbox-layout` reports (poppler
+24.02.0 for the five by-laws so far).
+
+**Read from the page geometry.**
+
+- *Rows.* Words are regrouped into rows by page and height, then left to right.
+  `pdftotext` emits a few lines out of order, so its own line order is not
+  used.
+- *Sections.* A row that starts with "N." alone at the left margin opens
+  section N; its words start a tab stop further in. The first must be 1, and
+  no number may repeat or go down. A skipped number is not caught.
+- *Subdivisions.* A row that starts with "(x)" opens a subdivision of the
+  deepest open provision whose words start at the designator's x position.
+  This is how "(i)" is told apart: lined up with the letters it is the letter
+  i, lined up with a paragraph's words it is the numeral i. Each designator
+  must follow its sibling ((a) then (b); (i) then (ii)), and a list must start
+  at its first designator.
+- *Continuation.* A row with no designator continues the current passage
+  and must start where that passage's lines start; a section's own words wrap
+  back to the margin.
+- *Passages.* A gap between rows more than 1.5 times the line step starts a
+  new passage. The line step is the smallest gap between rows of at least 8
+  points (12.6 in all five files). A definition head also starts a new passage
+  when the passage before it ended in ".", ";", ":", "and" or "or". A new
+  passage belongs to the open provision whose words start at its x position,
+  so words after a list that line up with the words that introduced it ("by
+  the end of the fiscal year;") belong to the provision that opened the list.
+  After a page break, a passage that had not ended in ".", ";" or ":"
+  continues, if the next row starts at its column and is not a definition.
+- *Joins.* A row's words are joined with single spaces, except two words less
+  than 0.8 points apart, which were printed touching (a superscript "th", a
+  change of font inside "Fraser"). A row that ends in a letter and a hyphen
+  is joined to the next with no space, keeping the hyphen ("by-" / "law"). A
+  word hyphenated only to break the line would keep a stray hyphen; no row in
+  the five files ends in a hyphen.
+- *Front and back.* Everything above section 1 is the front (by-law number,
+  long title, enacting words); from "ENACTED" on is the back. Both are kept
+  word for word and not parsed.
+- *Pages with no text* (the plan of a designation by-law) are counted and
+  named in `notRead`, not read.
+
+**Read out of the words.**
+
+- *Defined terms:* a passage that opens “term” means / mean / includes /
+  include. Scope from the lead-in ("In this By-law:").
+- *Citation name:* from section 1, "… for citation, is the “…”".
+- *References:* `tools/refs.py`, as for the Charter. "section 455 of the
+  Vancouver Charter" is checked against the encoded Charter. Two citations in
+  each grant by-law say "subsection (b)" and "subsection (p)" for lettered
+  paragraphs of the same section, and are read as paragraphs by the shape of
+  the designator; they are listed in `results/script/`.
+- *Names of other instruments:* a run of capitalised words ending in "Act",
+  "By-law" or "Charter", with quoted text set aside. Recorded with whether
+  the name is the citation name of an encoded by-law or a title on the City's
+  list. Script results only.
+
+**Checked by the program.** The words encoded, with all whitespace removed,
+must equal `pdftotext -raw` output for the same file with all whitespace
+removed: nothing dropped, doubled or reordered. All five files pass (7,938,
+964, 7,916, 967 and 7,942 characters). This compares two modes of the same
+extractor, so it cannot catch a glyph the text layer itself gets wrong.
+
+**Stops rather than guesses.** A wrong section number, a skipped designator, a
+list that does not start at its first designator, a designator or a row in no
+known column, a missing "ENACTED", a file whose SHA-256 differs from the
+manifest: each ends the run with an error. Tested on synthetic pages in
+`tools/test_parse_bylaw.py`, which contain none of a by-law's text.
+
 ### `tools/gen_lean.py` — values into Lean
 
 Trusted for one thing: writing each value from `data/instruments/*.json` into
 Lean as the same value (string escaping, field order, block boundaries). The
 file is plain text and the generated Lean is committed, so a reader can compare
-the two. Everything else it decides is re-checked by the kernel (above).
+the two. Everything else it decides is re-checked by the kernel (above): the
+place of each passage and which passage is a head, as well as the references.
+It also stops if a passage names no encoded provision, or a provision has no
+passage, rather than write a theorem it knows to be false.
 
 ### `tools/catalogue.py` — the City's list into a table
 

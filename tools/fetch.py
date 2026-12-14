@@ -5,6 +5,7 @@ Usage:
   python3 tools/fetch.py charter            # BC Laws CiviX: the Vancouver Charter XML
   python3 tools/fetch.py url ID URL         # one named document (for example a by-law PDF)
   python3 tools/fetch.py add ID URL FILE    # register a file a person downloaded by hand
+                                            # (URL "-" when the person did not give one)
   python3 tools/fetch.py verify             # re-hash every cached file against the manifest
 
 Rules this fetcher keeps (they are the project's fetch policy):
@@ -167,17 +168,22 @@ def fetch(doc_id, url, refresh=False, note=None):
     return path
 
 
-def add_local(doc_id, url, file_path, retrieved_at=None):
-    """Register a file a person downloaded by hand from `url`."""
+def add_local(doc_id, url, file_path, retrieved_at=None, how=None):
+    """Register a file a person downloaded by hand from `url`.
+
+    `url` "-" means the person did not say where the file came from. The
+    record then says so (url and retrieved_at null) instead of guessing,
+    and keeps the time the file was registered as `received_at`."""
     m = load_manifest()
-    rel = cache_path(doc_id, url)
+    known = url != "-"
+    rel = cache_path(doc_id, url) if known else os.path.join("src-data", "uploads", doc_id)
     path = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if os.path.abspath(file_path) != path:
         shutil.copyfile(file_path, path)
     m["documents"][doc_id] = {
-        "url": url,
-        "retrieved_at": retrieved_at or now_utc(),
+        "url": url if known else None,
+        "retrieved_at": (retrieved_at or now_utc()) if known else retrieved_at,
         "http_status": None,
         "bytes": os.path.getsize(path),
         "sha256": sha256_file(path),
@@ -185,7 +191,9 @@ def add_local(doc_id, url, file_path, retrieved_at=None):
         "last_modified": "",
         "etag": "",
         "cache": rel,
-        "how": "downloaded by hand and registered with tools/fetch.py add",
+        "how": how or ("downloaded by hand and registered with tools/fetch.py add" if known else
+                       "supplied by the maintainer; source URL and download time not given"),
+        **({} if known else {"received_at": now_utc()}),
     }
     save_manifest(m)
     print(f"  {doc_id}: registered {m['documents'][doc_id]['bytes']} bytes", file=sys.stderr)
@@ -284,6 +292,7 @@ def main():
     p.add_argument("url")
     p.add_argument("file")
     p.add_argument("--retrieved-at", help="when the person downloaded it, UTC ISO 8601")
+    p.add_argument("--how", help="how the file reached the project, in words")
     sub.add_parser("verify")
     a = ap.parse_args()
     try:
@@ -292,7 +301,7 @@ def main():
         elif a.cmd == "url":
             fetch(a.id, a.url, a.refresh)
         elif a.cmd == "add":
-            add_local(a.id, a.url, a.file, a.retrieved_at)
+            add_local(a.id, a.url, a.file, a.retrieved_at, a.how)
         elif a.cmd == "verify":
             sys.exit(1 if verify() else 0)
     except Refused as e:

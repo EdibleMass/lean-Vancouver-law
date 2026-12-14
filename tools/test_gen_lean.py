@@ -61,8 +61,8 @@ class Classify(unittest.TestCase):
 
     def test_every_proved_number_names_a_theorem_the_module_states(self):
         charter = load("a-charter.json")
-        for name in ("a-charter.json", "b-bylaw.json", "c-ordered.json"):
-            text, summary, _ = gen_lean.module_for(load(name), name, charter)
+        for name in ("a-charter.json", "b-bylaw.json", "c-ordered.json", "d-words.json"):
+            text, summary, _ = gen_lean.module_for(load(name), name, charter, {})
             self.assertEqual(set(summary["proved"]), set(summary["theorem"]))
             for key, names in summary["theorem"].items():
                 for thm in names.split(", "):
@@ -128,6 +128,42 @@ class Classify(unittest.TestCase):
             gen_lean.CHUNK = old
 
 
+class Words(unittest.TestCase):
+    def test_passages_carry_positions_and_heads(self):
+        inst = load("d-words.json")
+        placed, n_keys = gen_lean.place(inst["sections"], inst["text"])
+        self.assertEqual(n_keys, 5)
+        self.assertEqual([(i, j, h) for _, i, j, h in placed],
+                         [(0, 0, True), (0, 0, False), (1, 0, True), (1, 0, True), (1, 1, True),
+                          (1, 2, True), (1, 1, False)])
+
+    def test_module_states_the_text_theorems(self):
+        text, summary, _ = gen_lean.module_for(load("d-words.json"), "d-words.json", None,
+                                               {12654: "Not this one"})
+        for thm in ("paras_ok", "paras_count", "provisions_worded", "catalogue_title"):
+            self.assertIn(f"theorem {thm} : ", text)
+        self.assertIn("titleOf VancouverLaw.Gen.Catalogue.entries number = none", text)
+        self.assertIn("-- Synthetic text written for the tests; not law.", text)
+        self.assertEqual(summary["proved"]["passages"], 7)
+        self.assertIsNone(summary["proved"]["city_list_title"])
+        text, summary, _ = gen_lean.module_for(load("d-words.json"), "d-words.json", None,
+                                               {99001: "Fixture By-law"})
+        self.assertIn("entries number = some citationName", text)
+        self.assertTrue(summary["proved"]["city_list_title_is_citation_name"])
+
+    def test_passage_at_no_provision_stops_the_generator(self):
+        inst = load("d-words.json")
+        inst["text"].append({"ctx": "body", "label": "2", "path": "(c)", "text": "stray"})
+        with self.assertRaises(SystemExit):
+            gen_lean.place(inst["sections"], inst["text"])
+
+    def test_provision_without_words_stops_the_generator(self):
+        inst = load("d-words.json")
+        inst["text"] = [w for w in inst["text"] if w["path"] != "(b)(i)"]
+        with self.assertRaises(SystemExit):
+            gen_lean.place(inst["sections"], inst["text"])
+
+
 class GeneratedFilesCurrent(unittest.TestCase):
     def test_committed_lean_matches_data(self):
         for rel, text in gen_lean.build().items():
@@ -151,9 +187,10 @@ class KernelRejectsBadSorting(unittest.TestCase):
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, "w", encoding="utf-8") as f:
                 f.write(text)
-        os.makedirs(os.path.join(d, "VancouverLaw"), exist_ok=True)
-        shutil.copy(os.path.join(ROOT, "VancouverLaw", "Basic.lean"),
-                    os.path.join(d, "VancouverLaw", "Basic.lean"))
+        os.makedirs(os.path.join(d, "VancouverLaw", "Gen"), exist_ok=True)
+        for rel in ("Basic.lean", "Text.lean", "Catalogue.lean", "Gen/Catalogue.lean"):
+            shutil.copy(os.path.join(ROOT, "VancouverLaw", rel),
+                        os.path.join(d, "VancouverLaw", rel))
         for name in ("lakefile.toml", "lean-toolchain"):
             shutil.copy(os.path.join(ROOT, name), d)
         with open(os.path.join(d, "VancouverLaw.lean"), "w") as f:
@@ -232,6 +269,44 @@ class KernelRejectsBadSorting(unittest.TestCase):
         full = 'dupSections secs = [("body", "1")]'
         self.assertIn(full, files[rel])
         files[rel] = files[rel].replace(full, 'dupSections secs = []')
+        self.assertNotEqual(self.scratch(files).returncode, 0)
+
+    def test_misplaced_passage_fails(self):
+        files = gen_lean.build(FIX)
+        rel = "VancouverLaw/Gen/FixtureWords.lean"
+        good = '⟨"body", "2", "(b)(i)", true, 0, 1, 2, "one,"⟩'
+        self.assertIn(good, files[rel])
+        # The position of another subdivision, then a path the section does not print.
+        for bad in ('⟨"body", "2", "(b)(i)", true, 0, 1, 1, "one,"⟩',
+                    '⟨"body", "2", "(b)(ii)", true, 0, 1, 2, "one,"⟩'):
+            tampered = dict(files)
+            tampered[rel] = files[rel].replace(good, bad)
+            self.assertNotEqual(self.scratch(tampered).returncode, 0, bad)
+
+    def test_dropped_or_reordered_passage_fails(self):
+        files = gen_lean.build(FIX)
+        rel = "VancouverLaw/Gen/FixtureWords.lean"
+        one = '  ⟨"body", "2", "(b)(i)", true, 0, 1, 2, "one,"⟩,\n'
+        self.assertIn(one, files[rel])
+        dropped = dict(files)
+        dropped[rel] = files[rel].replace(one, "").replace(
+            "paras.length = 7", "paras.length = 6")
+        r = self.scratch(dropped)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("heads paras = keysOf secs\nis false", r.stdout + r.stderr)
+        two = '  ⟨"body", "2", "(a)", true, 0, 1, 0, "first;"⟩,\n'
+        swapped = dict(files)
+        swapped[rel] = files[rel].replace(two + one, one + two) if two + one in files[rel] \
+            else files[rel].replace(two, "").replace(one, one + two)
+        self.assertNotEqual(swapped[rel], files[rel])
+        self.assertNotEqual(self.scratch(swapped).returncode, 0)
+
+    def test_false_catalogue_claim_fails(self):
+        files = gen_lean.build(FIX)
+        rel = "VancouverLaw/Gen/FixtureWords.lean"
+        good = "titleOf VancouverLaw.Gen.Catalogue.entries number = none"
+        self.assertIn(good, files[rel])
+        files[rel] = files[rel].replace(good, good.replace("none", "some citationName"))
         self.assertNotEqual(self.scratch(files).returncode, 0)
 
     def test_resolvable_reference_listed_as_fault_fails(self):

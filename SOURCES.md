@@ -1,8 +1,10 @@
 # Sources
 
-Status at 2026-12-11. The Vancouver Charter has now been fetched and read
-first-hand. The City's by-laws have not: the City's sites refuse this project's
-build container, and the gaps are marked rather than filled from memory.
+Status at 2026-12-14. The Vancouver Charter has been fetched and read
+first-hand. Five City by-laws have been read from PDFs the maintainer supplied,
+and the City's Terms of Use from a copy of the page the maintainer supplied.
+The City's sites still refuse this project's build container, so nothing has
+been fetched from them, and the gaps are marked rather than filled from memory.
 
 Every fact below carries one of these tags, so a reader can tell what was
 checked and how:
@@ -21,8 +23,8 @@ checked and how:
 |---|---|---|---|---|---|
 | Vancouver Charter, BC Laws (CiviX API) | XML, one document for the whole Act **[read]** | the publisher's own text; no scan, no OCR **[read]** | no status attribute and no "current to" date in the XML; a repealed or not-in-force provision is a numbered entry whose whole text is a bracketed note **[read]** | King's Printer Licence – British Columbia v1.1, read; statement required by s. 3.3 is in [NOTICE.md](NOTICE.md) **[read]** | yes; `robots.txt` disallows generic agents, the API page invites API use (see below) |
 | Vancouver Charter, A2AJ capture | Parquet row: Markdown text plus a JSON map of sections | derived from the BC Laws XML | whatever BC Laws showed on 2026-11-28 | dataset card says MIT; underlying text remains BC's | yes (Hugging Face) |
-| City of Vancouver consolidated by-laws | PDF, one per by-law | **[not assessed]** — no by-law PDF obtained | "consolidated to" date on the cover page and under the title **[upload]**; nothing machine-readable known | City Terms of Use; **not yet read** | **no** — Cloudflare returns 403 |
-| City of Vancouver individual (as-enacted) by-laws | PDF **[snippet]** | **[not assessed]** | **[not assessed]** | same Terms of Use | **no** |
+| City of Vancouver consolidated by-laws | PDF, one per by-law | **[not assessed]** — no consolidated copy obtained | "consolidated to" date on the cover page and under the title **[upload]**; nothing machine-readable known | City Terms of Use, read **[upload]**: non-commercial reproduction with a copyright notice and the terms' URL; see [NOTICE.md](NOTICE.md) | **no** — Cloudflare returns 403 |
+| City of Vancouver individual (as-enacted) by-laws | PDF, one per by-law **[upload]** | five files: born-digital, from Word, embedded fonts, no OCR; plan pages are images with no text **[read]** | no consolidation date; enactment date and expiry are in the words **[read]** | same Terms of Use | **no**; files supplied by the maintainer |
 
 ## 1. Vancouver Charter — BC Laws
 
@@ -179,7 +181,8 @@ access from this network. The project does not route around it: no altered
 user agent, no proxy, no mirror. `tools/fetch.py` treats 403 as final and
 never retries it. By-law files therefore reach the repository's pipeline by
 hand, from the maintainer, registered with
-`python3 tools/fetch.py add ID URL FILE --retrieved-at ...`.
+`python3 tools/fetch.py add ID URL FILE --retrieved-at ...`, or with `-` for
+the URL when it is not known (section 4).
 
 ### What is known
 
@@ -198,10 +201,11 @@ hand, from the maintainer, registered with
   **[snippet]**; whether it still resolves is **[not assessed]**.
 - **Format.** PDF, one file per by-law. **[snippet]** / maintainer's example.
 
-### Text-layer quality — [not assessed]
+### Text-layer quality — [not assessed] for consolidated copies
 
-No by-law PDF has been obtained, so nothing can be said about text layers yet.
-When files arrive, each gets a recorded assessment before it is parsed:
+No consolidated copy has been obtained. Five as-enacted copies have, and were
+assessed by the steps below (section 4). Each new file gets the same recorded
+assessment before it is parsed:
 
 1. producer and creation tool (`pdfinfo`), and whether fonts are embedded text
    fonts or the file is page images with an OCR layer (`pdffonts`, `pdfimages -list`);
@@ -228,19 +232,28 @@ original file: printing re-renders the pages and can change the text layer.
 - How repealed by-laws, and amendments enacted since a consolidation date, are
   exposed: **[not assessed]**.
 
-### Reuse terms — not yet read
+### Reuse terms
 
 - The list page's footer links the Terms of Use
   (`https://vancouver.ca/your-government/terms-of-use.aspx`) and reads
   "© 2026 City of Vancouver". **[upload]**
-- **[snippet]** only: electronic by-laws on the site are not the official
-  versions; the City holds copyright; reproduction is allowed for
-  non-commercial purposes with the copyright notice and source URL; commercial
-  distribution is not.
-- Until the Terms of Use have been read first-hand, the repository carries only
-  derived structural data for by-laws — numbers, titles, section labels,
-  defined-term names, reference targets — and neither the PDFs nor their text.
-  That is what the instrument format (`data/instruments/*.json`) holds anyway.
+- **[upload, 2026-12-14]** The Terms of Use page, as copied by the maintainer
+  into a working session. Its "Bylaws, Council minutes, and corporate
+  policies" section is quoted word for word in [NOTICE.md](NOTICE.md). In
+  short: the City's electronic by-laws are not official versions and may lack
+  plans, pictures or text; they are the City's copyright; they may not be
+  distributed or used for commercial purposes; they may be reproduced or
+  distributed for non-commercial purposes if the Terms of Use, or a copyright
+  notice and the terms' URL, go with them. The page shows no revision date and
+  says the City may change the terms at any time by posting them.
+- The page's general "Limited licence and restrictions on use" forbids copying
+  and derivative works "except as otherwise stated in these Terms of Use"; the
+  by-law section is such a statement, for reproduction and distribution.
+- The earlier **[snippet]** reading of these terms turned out to be accurate.
+- **What this project does.** The maintainer decided (2026-12-14) to include
+  by-law text on those terms. Every file holding it carries the copyright
+  notice and the terms' URL; see [NOTICE.md](NOTICE.md). The PDFs themselves
+  are not committed. It is the maintainer's reading, not legal advice.
 
 ### Observations on the list
 
@@ -253,13 +266,73 @@ with `page_url`.
   entry (14736) but no designation entry, and 14634 is the only number absent
   from the run 14628–14641. The other 21 BIAs each have a designation entry.
 
-## 4. City of Vancouver — individual by-laws and other hosts
+## 4. City of Vancouver — individual (as-enacted) by-laws
+
+### The five files supplied on 2026-12-14
+
+**[upload]** Five PDFs uploaded by the maintainer in a working session, under
+their by-law numbers as file names. **The source URL and the download time were
+not given.** The manifest records `url: null` and `retrieved_at: null`, and
+`received_at` is when this project registered them
+(`python3 tools/fetch.py add bylaw-N.pdf - FILE`). Every fault and result
+record for them carries the same nulls. The files are cached under
+`src-data/uploads/`, which is not committed.
+
+| No. | Citation name (s. 1) | Enacted (as printed) | Pages | Bytes | SHA-256 |
+|---|---|---|---|---|---|
+| 13632 | 2023 Robson Street Business Improvement Area Grant Allocation By-law | 28 March 2023 | 5 | 116,438 | `35d111c108a4126e…` |
+| 13929 | 2024 Chinatown BIA Designation By-law | 12 March 2024 | 2 | 308,875 | `9a2e9766cc2c4b10…` |
+| 13930 | 2024 Chinatown Business Improvement Area Grant Allocation By-law | 12 March 2024 | 5 | 110,178 | `a58ead55a6b0687f…` |
+| 13931 | 2024 Fraser Street BIA Designation By-law | 12 March 2024 | 2 | 389,504 | `e19fa99969703bbd…` |
+| 13932 | 2024 Fraser Street Business Improvement Area Grant Allocation By-law | 12 March 2024 | 5 | 114,387 | `c5add7b24762033d…` |
+
+Full hashes are in `data/source-manifest.json`. All five numbers are on the
+City's list of consolidated by-laws, and each title there equals the citation
+name the by-law gives itself in s. 1 (kernel-proved, `catalogue_title`).
+
+### Text-layer assessment
+
+**[read, 2026-12-14]**, by `pdfinfo`, `pdffonts`, `pdfimages -list` and
+`pdftotext` (poppler 24.02.0):
+
+1. **Born-digital.** Creator "Acrobat PDFMaker 22 for Word" (13632) or
+   "… 23 for Word" (the others); producer Adobe PDF Library 22.3.39 or
+   23.6.96; tagged PDF. Fonts are embedded subsets of text fonts: Arial and
+   Arial Bold in all five, Trebuchet MS in the three grant by-laws, Times New
+   Roman in 13931. No page is a scan and there is no OCR layer.
+2. **Characters per page.** 13632: 2,325 / 2,242 / 2,017 / 2,389 / 683.
+   13930: 2,310 / 2,238 / 2,182 / 2,296 / 602. 13932: 2,338 / 2,242 / 2,182 /
+   2,296 / 602. 13929: 1,193 / 1. 13931: 1,199 / 1. Page 2 of each designation
+   by-law is a single 1700 × 2200 greyscale image — the plan of the area — with
+   no text. It is recorded as not read.
+3. **Reading order.** One column, no page numbers, no running headers or
+   footers. `pdftotext` emits a few lines out of top-to-bottom order (two or
+   three per grant by-law, each next to a designator such as "(f)"), so the
+   parser rebuilds rows from positions (MODEL.md). In 13930 and 13932 one
+   paragraph, 4(p), continues across a page break; in 13632 none does.
+4. **Glyphs.** The only characters outside ASCII are curly quotes and
+   apostrophes; no ligatures, soft hyphens or private-use glyphs. Words that
+   touch with no space are joined by the parser: the superscript ordinal in
+   the enactment line of 13632, 13929 and 13931 ("28" + "th", "12" + "th"),
+   and "F" + "raser" at a change of font in 13932. 13929's text layer has a
+   stray "_" before "Signed"; it is kept as printed.
+5. **Not parsed:** the two plans. There are no tables or forms.
+
+**Currency.** None carries a "consolidated to" date or a bracketed date under
+the title, which the list page says consolidated copies carry. So these are
+read as as-enacted copies. Whether they are the files the City's list links
+to is **[not assessed]**. 13632's PDF metadata gives creation and modification
+on 2023-03-27, the day before the enactment date it prints; recorded, not
+interpreted.
+
+### Other hosts
 
 Out of the Phase 1 slice; recorded so the full-catalogue plan starts from
 something. All **[snippet]** unless marked.
 
 - Individual (as-enacted) by-laws: a search page and per-by-law PDFs on
-  `bylaws.vancouver.ca`. Scanned versus born-digital, by year: **[not assessed]**.
+  `bylaws.vancouver.ca`. Scanned versus born-digital for older years:
+  **[not assessed]**.
 - Zoning and Development By-law material under `bylaws.vancouver.ca/Zoning/`;
   CD-1 by-laws on `cd1-bylaws.vancouver.ca` (not probed).
 - The Building By-law's full text is not published on the City's site.
@@ -278,10 +351,16 @@ explicit Charter authority. From the catalogue:
 | 9360 | Ticket Offences By-law | cites the Charter (s. 482.1) **[snippet]** and many *other* by-laws' sections, so it tests cross-instrument references — useful second, not first |
 | 12654 | 2020 Downtown Vancouver BIA Designation By-law | the maintainer's example URL; short, good as a first PDF text-layer probe |
 
+The first by-laws actually encoded are the five the maintainer supplied
+(section 4): short, as-enacted BIA by-laws, not the candidates above. A long
+consolidated by-law with many internal references is still to come.
+
 ## 6. Open items
 
-1. City of Vancouver: original PDFs for the slice, each with its URL and
-   download time; the list page's URL; the Terms of Use read first-hand.
+1. City of Vancouver: the URL and download time of the five supplied PDFs
+   (the manifest has `null` for both); the list page's URL; a consolidated
+   copy, to assess that format too. 13631, Robson Street's designation by-law,
+   which 13632 s. 3 relies on, was not supplied.
 2. BC Laws: the consolidation's "current to" date is not in the XML. The HTML
    pages or the Tables of Legislative Changes may state it; neither has been
    fetched.

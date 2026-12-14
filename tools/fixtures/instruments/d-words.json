@@ -1,0 +1,26 @@
+{
+  "id": "fixture-words",
+  "module": "FixtureWords",
+  "title": "Fixture By-law with words (synthetic, not law)",
+  "number": 99001,
+  "citation_name": "Fixture By-law",
+  "notice": "Synthetic text written for the tests; not law.",
+  "source": {"url": "https://example.invalid/fixture-words", "retrieved_at": "2000-01-01T00:00:00Z"},
+  "front": ["BY-LAW NO. 99001", "A By-law about Fixtures"],
+  "back": ["ENACTED by Council this 1st day of April, 2000"],
+  "sections": [
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2", "placeholder": false, "subs": ["(a)", "(b)", "(b)(i)"], "dead": []}
+  ],
+  "defs": [{"term": "widget", "site": "1", "scope": "By-law"}],
+  "refs": [{"site": "2(b)", "ctx": "body", "label": "2", "sub": "(a)"}],
+  "text": [
+    {"ctx": "body", "label": "1", "path": "", "text": "In this By-law:"},
+    {"ctx": "body", "label": "1", "path": "", "text": "“widget” means a thing;"},
+    {"ctx": "body", "label": "2", "path": "", "text": "The following apply:"},
+    {"ctx": "body", "label": "2", "path": "(a)", "text": "first;"},
+    {"ctx": "body", "label": "2", "path": "(b)", "text": "as in paragraph (a):"},
+    {"ctx": "body", "label": "2", "path": "(b)(i)", "text": "one,"},
+    {"ctx": "body", "label": "2", "path": "(b)", "text": "by the end."}
+  ]
+}
