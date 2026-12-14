@@ -230,13 +230,20 @@ also the one fault record this project has triaged as a parser artefact.
 The City's PDFs tag nothing: no section elements, no defined-term marks. So
 everything here is read out of the page, and the whole of it is trusted code.
 It works on the word positions `pdftotext -bbox-layout` reports (poppler
-24.02.0 for the five by-laws so far).
+24.02.0 for the 39 by-laws read so far). It reads one layout: "BY-LAW NO. n"
+at the top, numbered sections, the enacting words, and "ENACTED" with the
+signatures at the end. The City's printed layout with a cover page and
+"SECTION n" headings (14514, 14606) is not read yet, nor is a scan (9283).
 
 **Read from the page geometry.**
 
 - *Rows.* Words are regrouped into rows by page and height, then left to right.
   `pdftotext` emits a few lines out of order, so its own line order is not
-  used.
+  used. Two pieces share a row when their tops or their bottoms agree within
+  2 points: in 12655 three designators are set in a larger font than their
+  words and share only the bottom edge. A row's position is its bottom edge.
+- *Page numbers.* A page's last row, if it is nothing but that page's own
+  number, is dropped as a page number (12655, pages 2 and 3).
 - *Sections.* A row that starts with "N." alone at the left margin opens
   section N; its words start a tab stop further in. The first must be 1, and
   no number may repeat or go down. A skipped number is not caught.
@@ -251,7 +258,12 @@ It works on the word positions `pdftotext -bbox-layout` reports (poppler
   back to the margin.
 - *Passages.* A gap between rows more than 1.5 times the line step starts a
   new passage. The line step is the smallest gap between rows of at least 8
-  points (12.6 in all five files). A definition head also starts a new passage
+  points (12.6 in 37 files, 12.45 in 13298, 11.88 in 12655). A line step read
+  too small cuts a sentence into two passages; this happened in 12655 while
+  rows were measured by their tops, and was caught by hand. The script results
+  now list, for review, every provision without subdivisions whose words fall
+  into more than one passage (other than definitions): only 14600 s. 2, which
+  quotes replacement text with its own headings. A definition head also starts a new passage
   when the passage before it ended in ".", ";", ":", "and" or "or". A new
   passage belongs to the open provision whose words start at its x position,
   so words after a list that line up with the words that introduced it ("by
@@ -262,11 +274,17 @@ It works on the word positions `pdftotext -bbox-layout` reports (poppler
   than 0.8 points apart, which were printed touching (a superscript "th", a
   change of font inside "Fraser"). A row that ends in a letter and a hyphen
   is joined to the next with no space, keeping the hyphen ("by-" / "law"). A
-  word hyphenated only to break the line would keep a stray hyphen; no row in
-  the five files ends in a hyphen.
+  word hyphenated only to break the line would keep a stray hyphen; the three
+  rows that end in a hyphen in the 39 files are all inside compounds
+  ("non-grant", "by-laws").
 - *Front and back.* Everything above section 1 is the front (by-law number,
-  long title, enacting words); from "ENACTED" on is the back. Both are kept
-  word for word and not parsed.
+  long title, enacting words). The back runs from "ENACTED" to the line that
+  is "City Clerk" or "Acting City Clerk", the last of the signatures. Both are
+  kept word for word and not parsed.
+- *Attachments.* A page after the signatures is an attachment, such as the
+  plan of a designation by-law. Its words, if any, are counted and named in
+  `notRead`, not read (12654's drawn plan has a 20-character caption). More
+  than 100 characters there could be a schedule, so the run stops instead.
 - *Pages with no text* (the plan of a designation by-law) are counted and
   named in `notRead`, not read.
 
@@ -277,24 +295,42 @@ It works on the word positions `pdftotext -bbox-layout` reports (poppler
 - *Citation name:* from section 1, "… for citation, is the “…”".
 - *References:* `tools/refs.py`, as for the Charter. "section 455 of the
   Vancouver Charter" is checked against the encoded Charter. Two citations in
-  each grant by-law say "subsection (b)" and "subsection (p)" for lettered
-  paragraphs of the same section, and are read as paragraphs by the shape of
-  the designator; they are listed in `results/script/`.
+  each grant by-law say "subsection (b)" and "subsection (p)" (or "(o)", in
+  the 2020 and 2022 form) for lettered paragraphs of the same section, and
+  are read as paragraphs by the shape of the designator; they are listed in
+  `results/script/`.
+- *Amending by-laws.* When section 1 reads "This by-law amends the
+  indicated provisions of [the] … No. n.", every citation outside section 1,
+  quoted replacement text included, is read as a citation of by-law n, not of
+  this one: "In section 10, Council strikes out …" cites 14514's section 10.
+  These are recorded under `amends` and not yet checked: 14514 and 14606 are
+  not encoded. Section 1 that speaks of amending in other words stops the run.
 - *Names of other instruments:* a run of capitalised words ending in "Act",
-  "By-law" or "Charter", with quoted text set aside. Recorded with whether
-  the name is the citation name of an encoded by-law or a title on the City's
+  "By-law" or "Charter", with a year in front if one is printed there and the
+  number if "No. n" follows; quoted text set aside. Recorded with whether the
+  name is the citation name of an encoded by-law or a title on the City's
   list. Script results only.
 
 **Checked by the program.** The words encoded, with all whitespace removed,
 must equal `pdftotext -raw` output for the same file with all whitespace
-removed: nothing dropped, doubled or reordered. All five files pass (7,938,
-964, 7,916, 967 and 7,942 characters). This compares two modes of the same
-extractor, so it cannot catch a glyph the text layer itself gets wrong.
+removed: nothing dropped, doubled or reordered. Only what the parser set aside
+on purpose is taken out of the `-raw` text first: the pages after the
+signatures, and on a page whose number was dropped, the one line of `-raw`
+that is that number (the run stops if there is not exactly one). All 39 files
+pass. This compares two modes of the same extractor, so it cannot catch a
+glyph the text layer itself gets wrong. Nor can it catch words cut into the
+wrong passages, which is why the review list above exists.
 
 **Stops rather than guesses.** A wrong section number, a skipped designator, a
 list that does not start at its first designator, a designator or a row in no
-known column, a missing "ENACTED", a file whose SHA-256 differs from the
-manifest: each ends the run with an error. Tested on synthetic pages in
+known column, a missing "ENACTED" or "City Clerk", words after the signatures
+on their page, more than 100 characters on a page after them, unrecognised
+words about amending in section 1, a first line other than "BY-LAW NO. n", a
+file whose SHA-256 differs from the manifest: each ends the run with an
+error. Over many files, a file the program stops on is skipped, with nothing
+of it encoded, and listed with the reason in
+`results/script/bylaws-not-read.json`; a file that was read before and now
+stops ends the run with nothing written. Tested on synthetic pages in
 `tools/test_parse_bylaw.py`, which contain none of a by-law's text.
 
 ### `tools/gen_lean.py` — values into Lean

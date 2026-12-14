@@ -1,0 +1,89 @@
+{
+  "instrument": "bylaw-14639",
+  "layer": "script (not proved)",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "b2bf79394449a649b4217ee3ee45329f6d17451f850c645121dcf0c57700be38",
+    "manifest_id": "bylaw-14639.pdf",
+    "received_at": "2026-12-14T08:11:50Z",
+    "how": "uploaded by the maintainer in a working session (file name 14639.pdf); source URL and download time not given"
+  },
+  "extracted_with": "pdftotext version 24.02.0",
+  "counts": {
+    "citations_read": 4,
+    "pages": 5,
+    "passages_after_the_first": 14,
+    "passages_continued_across_a_page": 1,
+    "words_joined_without_space": 1,
+    "sections_encoded": 8,
+    "subdivisions_encoded": 45,
+    "passages_encoded": 67,
+    "definitions_encoded": 13,
+    "references_to_this_instrument": 3,
+    "references_to_the_charter": 1,
+    "citations_of_other_instruments": 0,
+    "citations_of_the_amended_bylaw": 0,
+    "relative_citations_not_fixed": 0,
+    "citations_read_by_designator_shape": 2,
+    "keywords_with_no_citation_read": 0,
+    "instrument_names_read": 4
+  },
+  "line_step_points": 12.6,
+  "fidelity": {
+    "check": "the encoded words, all whitespace removed, equal `pdftotext -raw` output with all whitespace removed",
+    "characters_compared": 7942,
+    "equal": true
+  },
+  "set_aside_before_the_fidelity_check": {
+    "page_numbers_dropped_on_pages": [],
+    "pages_after_the_signatures": []
+  },
+  "not_read": [],
+  "instrument_names_read": [
+    {
+      "site": "2 \"business promotion scheme\"",
+      "name": "Vancouver Charter",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "3",
+      "name": "West Broadway Business Improvement Area Designation By-Law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "4(m)",
+      "name": "Trustee Act",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "4(u)",
+      "name": "Freedom of Information and Protection of Privacy Act",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    }
+  ],
+  "other_instruments_cited": [],
+  "relative_citations_not_fixed": [],
+  "citations_read_by_designator_shape": [
+    {
+      "site": "4(q)",
+      "cite": "subsection (b)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "4 (b)"
+    },
+    {
+      "site": "4(q)",
+      "cite": "subsection (p)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "4 (p)"
+    }
+  ],
+  "keywords_with_no_citation_read": [],
+  "for_review_provisions_in_several_passages": []
+}

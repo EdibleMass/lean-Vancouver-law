@@ -1,0 +1,50 @@
+{
+  "instrument": "bylaw-14282",
+  "layer": "script (not proved)",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "8ee4051ea1103a1bd136902c1e7250424e047b4402a8c1aba906a918cf8738c4",
+    "manifest_id": "bylaw-14282.pdf",
+    "received_at": "2026-12-14T08:11:25Z",
+    "how": "uploaded by the maintainer in a working session (file name 14282.pdf); source URL and download time not given"
+  },
+  "extracted_with": "pdftotext version 24.02.0",
+  "counts": {
+    "citations_read": 2,
+    "pages": 2,
+    "pages_without_text": 1,
+    "words_joined_without_space": 1,
+    "sections_encoded": 5,
+    "subdivisions_encoded": 0,
+    "passages_encoded": 5,
+    "definitions_encoded": 0,
+    "references_to_this_instrument": 2,
+    "references_to_the_charter": 0,
+    "citations_of_other_instruments": 0,
+    "citations_of_the_amended_bylaw": 0,
+    "relative_citations_not_fixed": 0,
+    "citations_read_by_designator_shape": 0,
+    "keywords_with_no_citation_read": 0,
+    "instrument_names_read": 0
+  },
+  "line_step_points": 12.6,
+  "fidelity": {
+    "check": "the encoded words, all whitespace removed, equal `pdftotext -raw` output with all whitespace removed",
+    "characters_compared": 971,
+    "equal": true
+  },
+  "set_aside_before_the_fidelity_check": {
+    "page_numbers_dropped_on_pages": [],
+    "pages_after_the_signatures": []
+  },
+  "not_read": [
+    "page 2: no text layer (an image); not read"
+  ],
+  "instrument_names_read": [],
+  "other_instruments_cited": [],
+  "relative_citations_not_fixed": [],
+  "citations_read_by_designator_shape": [],
+  "keywords_with_no_citation_read": [],
+  "for_review_provisions_in_several_passages": []
+}

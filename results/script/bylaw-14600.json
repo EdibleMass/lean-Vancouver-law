@@ -1,0 +1,88 @@
+{
+  "instrument": "bylaw-14600",
+  "layer": "script (not proved)",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "c3a9a4f0c87baf6f4c48a5ad2f645223422c337855a578c26d8c84fc6f86bcb6",
+    "manifest_id": "bylaw-14600.pdf",
+    "received_at": "2026-12-14T08:11:49Z",
+    "how": "uploaded by the maintainer in a working session (file name 14600.pdf); source URL and download time not given"
+  },
+  "extracted_with": "pdftotext version 24.02.0",
+  "counts": {
+    "citations_read": 1,
+    "pages": 1,
+    "passages_after_the_first": 4,
+    "words_joined_without_space": 1,
+    "sections_encoded": 3,
+    "subdivisions_encoded": 0,
+    "passages_encoded": 7,
+    "definitions_encoded": 0,
+    "references_to_this_instrument": 0,
+    "references_to_the_charter": 0,
+    "citations_of_other_instruments": 0,
+    "citations_of_the_amended_bylaw": 1,
+    "relative_citations_not_fixed": 0,
+    "citations_read_by_designator_shape": 0,
+    "keywords_with_no_citation_read": 0,
+    "instrument_names_read": 2
+  },
+  "line_step_points": 12.6,
+  "fidelity": {
+    "check": "the encoded words, all whitespace removed, equal `pdftotext -raw` output with all whitespace removed",
+    "characters_compared": 745,
+    "equal": true
+  },
+  "set_aside_before_the_fidelity_check": {
+    "page_numbers_dropped_on_pages": [],
+    "pages_after_the_signatures": []
+  },
+  "not_read": [],
+  "amends": {
+    "name": "2026 FIFA World Cup By-law",
+    "number": 14514,
+    "citations": [
+      {
+        "site": "2",
+        "ctx": "body",
+        "label": "10",
+        "sub": "",
+        "cite": "section 10"
+      }
+    ],
+    "note": "Every citation outside section 1 is read as a citation of the amended by-law, not of this one."
+  },
+  "instrument_names_read": [
+    {
+      "site": "1",
+      "name": "2026 FIFA World Cup By-law",
+      "number": 14514,
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": 14514
+    },
+    {
+      "site": "2",
+      "name": "Zoning and Development By-law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    }
+  ],
+  "other_instruments_cited": [],
+  "relative_citations_not_fixed": [],
+  "citations_read_by_designator_shape": [],
+  "keywords_with_no_citation_read": [],
+  "for_review_provisions_in_several_passages": [
+    {
+      "site": "2",
+      "passages": 5,
+      "starts": [
+        "In section 10, Council strikes out “[Reserved]” an",
+        "“Designation",
+        "10.1 Council designates the 2026 FIFA World Cup as",
+        "Principal and accessory uses",
+        "10.2 Council hereby authorizes the Director of Pla"
+      ]
+    }
+  ]
+}

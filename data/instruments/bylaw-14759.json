@@ -1,0 +1,41 @@
+{
+  "id": "bylaw-14759",
+  "module": "Bylaw14759",
+  "title": "By-law No. 14759",
+  "number": 14759,
+  "citation_name": null,
+  "long_title": "A By-law to amend the Abandoned and Vacated Buildings By-law No. 14606 regarding a miscellaneous amendment",
+  "notice": "Text of a City of Vancouver by-law. © City of Vancouver. Reproduced for non-commercial purposes under the City's Terms of Use, https://vancouver.ca/your-government/terms-of-use.aspx. An electronic copy as published by the City, not an official version.",
+  "source": {"url": null, "retrieved_at": null, "sha256": "f479a92cf83743609255ad6f41af73375a2bf54e687031a4fe7e9e1827ed9fb1", "manifest_id": "bylaw-14759.pdf", "received_at": "2026-12-14T08:11:49Z", "how": "uploaded by the maintainer in a working session (file name 14759.pdf); source URL and download time not given"},
+  "amends": {"name": "Abandoned and Vacated Buildings By-law", "number": 14606, "refs": [{"site": "2", "ctx": "body", "label": "7.11", "sub": "", "cite": "section 7.11"}]},
+  "front": [
+    "BY-LAW NO. 14759",
+    "A By-law to amend the Abandoned and Vacated Buildings By-law No. 14606 regarding a miscellaneous amendment",
+    "THE COUNCIL OF THE CITY OF VANCOUVER, in public meeting, enacts as follows:"
+  ],
+  "back": [
+    "ENACTED by Council this 14th day of July, 2026",
+    "Signed “Ken Sim”",
+    "Mayor",
+    "Signed “Jason Twa”",
+    "City Clerk"
+  ],
+  "not_read": [
+  ],
+  "sections": [
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "3", "placeholder": false, "subs": [], "dead": []}
+  ],
+  "defs": [
+  ],
+  "refs": [
+  ],
+  "charter_refs": [
+  ],
+  "text": [
+    {"ctx": "body", "label": "1", "path": "", "text": "This by-law amends the indicated provisions of Abandoned and Vacated Buildings By-law No. 14606."},
+    {"ctx": "body", "label": "2", "path": "", "text": "In section 7.11, Council strikes “7.6(b)” and replaces it with “7.6(d)”."},
+    {"ctx": "body", "label": "3", "path": "", "text": "This by-law comes into force and takes effect upon enactment."}
+  ]
+}

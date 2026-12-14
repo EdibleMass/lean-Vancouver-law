@@ -22,6 +22,7 @@
     "references_to_this_instrument": 2,
     "references_to_the_charter": 0,
     "citations_of_other_instruments": 0,
+    "citations_of_the_amended_bylaw": 0,
     "relative_citations_not_fixed": 0,
     "citations_read_by_designator_shape": 0,
     "keywords_with_no_citation_read": 0,
@@ -33,6 +34,10 @@
     "characters_compared": 967,
     "equal": true
   },
+  "set_aside_before_the_fidelity_check": {
+    "page_numbers_dropped_on_pages": [],
+    "pages_after_the_signatures": []
+  },
   "not_read": [
     "page 2: no text layer (an image); not read"
   ],
@@ -40,5 +45,6 @@
   "other_instruments_cited": [],
   "relative_citations_not_fixed": [],
   "citations_read_by_designator_shape": [],
-  "keywords_with_no_citation_read": []
+  "keywords_with_no_citation_read": [],
+  "for_review_provisions_in_several_passages": []
 }

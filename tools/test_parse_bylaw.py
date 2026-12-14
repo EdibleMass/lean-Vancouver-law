@@ -43,28 +43,32 @@ PAGE2 = [
     (245, [(72, "ENACTED by Council this 1|st day of April, 2000")]),
     (300, [(362, "Signed"), (490, "“A Person”")]),
     (313, [(509, "Mayor")]),
+    (350, [(362, "Signed"), (490, "“B Person”")]),
+    (363, [(490, "City Clerk")]),
 ]
 
 
 def xhtml(pages):
     """Rows -> pdftotext -bbox-layout output. Each piece is one <line>.
     Words are 5 points a character, 2.5 apart; a "|" joins two words with
-    no space between them (a superscript)."""
+    no space between them (a superscript). A piece is (x, text), or
+    (x, text, height) for a larger font: same bottom, higher top."""
     out = ['<!DOCTYPE html><html><body><doc>']
     for rows in pages:
         out.append('<page width="612" height="792"><flow><block>')
         for y, pieces in rows:
-            for x, text in pieces:
+            for x, text, *h in pieces:
+                top = y + 10 - (h[0] if h else 10)
                 words, cur = [], float(x)
                 for chunk in text.split(" "):
                     for k, w in enumerate(chunk.split("|")):
                         if k == 0 and words:
                             cur += 2.5
                         x1 = cur + 5 * len(w)
-                        words.append(f'<word xMin="{cur:.2f}" yMin="{y:.2f}" xMax="{x1:.2f}" '
+                        words.append(f'<word xMin="{cur:.2f}" yMin="{top:.2f}" xMax="{x1:.2f}" '
                                      f'yMax="{y + 10:.2f}">{w}</word>')
                         cur = x1
-                out.append(f'<line xMin="{x:.2f}" yMin="{y:.2f}" xMax="{cur:.2f}" '
+                out.append(f'<line xMin="{x:.2f}" yMin="{top:.2f}" xMax="{cur:.2f}" '
                            f'yMax="{y + 10:.2f}">' + "".join(words) + "</line>")
         out.append("</block></flow></page>")
     out.append("</doc></body></html>")
@@ -86,7 +90,7 @@ class Structure(unittest.TestCase):
                                     "THE COUNCIL OF THE CITY OF VANCOUVER, in public meeting, "
                                     "enacts as follows:"])
         self.assertEqual(bl.back, ["ENACTED by Council this 1st day of April, 2000",
-                                   "Signed “A Person”", "Mayor"])
+                                   "Signed “A Person”", "Mayor", "Signed “B Person”", "City Clerk"])
         self.assertEqual(bl.citation_name, "Fixture By-law")
         self.assertEqual(bl.not_read, ["page 3: no text layer (an image); not read"])
         self.assertEqual(bl.count["words_joined_without_space"], 1)
@@ -144,6 +148,83 @@ class Structure(unittest.TestCase):
         page = PAGE1[:k] + [(y, [words]), (y, [num])] + PAGE1[k + 1:]
         self.assertEqual(texts(parse((page, PAGE2, []))), texts(parse()))
 
+    def test_a_provision_split_into_passages_is_listed_for_review(self):
+        self.assertEqual(parse().split_provisions(), [])
+        # Move (b)'s second line down: a wider gap, so a second passage under (b).
+        page = [(y + 20 if t == "ledger account;" else y, pieces)
+                for y, pieces in PAGE1 for t in [pieces[0][1]]]
+        split = parse((page, PAGE2, [])).split_provisions()
+        self.assertEqual([(x["site"], x["passages"]) for x in split], [("3(b)", 2)])
+
+    def test_designator_in_a_larger_font_shares_its_row(self):
+        # Its top is 4 points higher than its words'; its bottom is the same.
+        page = [(y, [(x, t, 14) if t == "(ii)" else (x, t) for x, t in pieces])
+                for y, pieces in PAGE1]
+        bl = parse((page, PAGE2, []))
+        self.assertEqual(texts(bl), texts(parse()))
+        self.assertEqual(bl.count["rows_joined_by_their_bottoms"], 1)
+
+
+class PageFurniture(unittest.TestCase):
+    """Page numbers, and pages that follow the signatures."""
+
+    def test_page_number_is_dropped_and_its_line_taken_out_of_the_check(self):
+        page1 = PAGE1 + [(700, [(300, "1")])]
+        bl = parse((page1, PAGE2, []))
+        self.assertEqual(texts(bl), texts(parse()))
+        self.assertEqual(bl.page_numbers, [1])
+        raw = ["\n".join(" ".join(t.replace("|", "") for _, t in pieces) for _, pieces in page)
+               for page in (page1, PAGE2, [])]
+        self.assertTrue(pb.fidelity(bl.words_in_order(), pb.raw_read("\f".join(raw) + "\f", bl))["equal"])
+        # The number must be on exactly one line of that page's -raw text.
+        twice = raw[:]
+        twice[0] += "\n1"
+        with self.assertRaises(pb.Unrecognised):
+            pb.raw_read("\f".join(twice), bl)
+
+    def test_a_lone_number_that_is_not_the_page_number_is_kept(self):
+        page1 = PAGE1 + [(536, [(144, "7")])]           # under (e), a continuation "7"
+        bl = parse((page1, PAGE2, []))
+        self.assertEqual(bl.page_numbers, [])
+        self.assertIn(("3", "(e)", "7 the next page;"), texts(bl))      # kept, as words
+
+    def test_a_page_after_the_signatures_is_not_read(self):
+        plan = [(300, [(250, "Example Area")])]
+        bl = parse((PAGE1, PAGE2, plan))
+        self.assertEqual(bl.back[-1], "City Clerk")
+        self.assertEqual(bl.attached, {3: 11})
+        self.assertEqual(bl.not_read,
+                         ["page 3: follows the signatures; its 11 characters of text are not read"])
+        raw = ["\n".join(" ".join(t.replace("|", "") for _, t in pieces) for _, pieces in page)
+               for page in (PAGE1, PAGE2, plan)]
+        self.assertTrue(pb.fidelity(bl.words_in_order(), pb.raw_read("\f".join(raw), bl))["equal"])
+
+
+class Amending(unittest.TestCase):
+    PAGE = FRONT + [
+        (172, [(72, "1."), (108, "This by-law amends the indicated provisions of the 2000 "
+                                 "Example By-law No. 99000.")]),
+        (197, [(72, "2."), (108, "In section 7, Council strikes out “3” and substitutes “4”.")]),
+        (222, [(72, "3."), (108, "This by-law comes into force on enactment.")]),
+        (260, [(72, "ENACTED by Council this 1|st day of April, 2000")]),
+        (300, [(362, "Signed"), (490, "“A Person”")]),
+        (313, [(490, "City Clerk")]),
+    ]
+
+    def test_citations_are_of_the_amended_bylaw(self):
+        bl = parse(([r for r in self.PAGE],))
+        self.assertEqual(bl.amends, {"name": "2000 Example By-law", "number": 99000})
+        self.assertEqual(bl.refs, [])
+        self.assertEqual([(r["site"], r["label"]) for r in bl.amended_refs], [("2", "7")])
+        self.assertEqual(bl.named[0], {"site": "1", "name": "2000 Example By-law", "number": 99000})
+
+    def test_other_words_about_amending_stop_the_run(self):
+        page = [(y, [(x, "This by-law amends some by-laws.") if t.startswith("This by-law amends")
+                     else (x, t) for x, t in pieces]) for y, pieces in self.PAGE]
+        with self.assertRaises(pb.Unrecognised) as cm:
+            parse((page,))
+        self.assertIn("speaks of amending", str(cm.exception))
+
 
 class StopsRatherThanGuesses(unittest.TestCase):
     def assertStops(self, pages, words, number=99001):
@@ -170,19 +251,38 @@ class StopsRatherThanGuesses(unittest.TestCase):
         page = PAGE1[:-1] + [(511, [(108, "(e)"), (144, "an item")]), (524, [(160, "astray")])]
         self.assertStops((page, PAGE2), "continues a passage")
 
+    def test_no_text_at_all(self):
+        self.assertStops(([], []), "no text layer on any of its 2 pages")
+
     def test_no_end(self):
         self.assertStops((PAGE1, PAGE2[:6]), "ENACTED")
+
+    def test_no_city_clerk(self):
+        self.assertStops((PAGE1, PAGE2[:-1]), "City Clerk")
+
+    def test_words_after_the_signatures_on_their_page(self):
+        self.assertStops((PAGE1, PAGE2 + [(400, [(72, "Schedule A")])]), "after the signatures")
+
+    def test_a_page_of_text_after_the_signatures(self):
+        schedule = [(100 + 13 * i, [(72, "Schedule words that run on and on.")]) for i in range(5)]
+        self.assertStops((PAGE1, PAGE2, schedule), "a schedule?")
 
 
 class Names(unittest.TestCase):
     def test_names_in(self):
         self.assertEqual(pb.names_in("under the Freedom of Information and Protection of Privacy "
                                      "Act, the Vancouver Charter and this By-law"),
-                         ["Freedom of Information and Protection of Privacy Act",
-                          "Vancouver Charter"])
+                         [("Freedom of Information and Protection of Privacy Act", None),
+                          ("Vancouver Charter", None)])
         self.assertEqual(pb.names_in("This By-law, the “Some Other By-law”, That Act"), [])
         self.assertEqual(pb.names_in("Subject to the Example Area Designation By-Law, the"),
-                         ["Example Area Designation By-Law"])
+                         [("Example Area Designation By-Law", None)])
+
+    def test_year_in_front_and_number_after(self):
+        self.assertEqual(pb.names_in("amends the 2026 Example Event By-law No. 99000."),
+                         [("2026 Example Event By-law", 99000)])
+        self.assertEqual(pb.names_in("in the year 2026 Other By-law applies"),
+                         [("2026 Other By-law", None)])
 
 
 if __name__ == "__main__":

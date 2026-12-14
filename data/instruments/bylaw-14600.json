@@ -1,0 +1,45 @@
+{
+  "id": "bylaw-14600",
+  "module": "Bylaw14600",
+  "title": "By-law No. 14600",
+  "number": 14600,
+  "citation_name": null,
+  "long_title": "A By-law to amend the 2026 FIFA World Cup By-law No. 14514 regarding miscellaneous amendments",
+  "notice": "Text of a City of Vancouver by-law. © City of Vancouver. Reproduced for non-commercial purposes under the City's Terms of Use, https://vancouver.ca/your-government/terms-of-use.aspx. An electronic copy as published by the City, not an official version.",
+  "source": {"url": null, "retrieved_at": null, "sha256": "c3a9a4f0c87baf6f4c48a5ad2f645223422c337855a578c26d8c84fc6f86bcb6", "manifest_id": "bylaw-14600.pdf", "received_at": "2026-12-14T08:11:49Z", "how": "uploaded by the maintainer in a working session (file name 14600.pdf); source URL and download time not given"},
+  "amends": {"name": "2026 FIFA World Cup By-law", "number": 14514, "refs": [{"site": "2", "ctx": "body", "label": "10", "sub": "", "cite": "section 10"}]},
+  "front": [
+    "BY-LAW NO. 14600",
+    "A By-law to amend the 2026 FIFA World Cup By-law No. 14514 regarding miscellaneous amendments",
+    "THE COUNCIL OF THE CITY OF VANCOUVER, in public meeting, enacts as follows:"
+  ],
+  "back": [
+    "ENACTED by Council this 3rd day of February, 2026",
+    "Signed “Ken Sim”",
+    "Mayor",
+    "Signed “Katrina Leckovic”",
+    "City Clerk"
+  ],
+  "not_read": [
+  ],
+  "sections": [
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "3", "placeholder": false, "subs": [], "dead": []}
+  ],
+  "defs": [
+  ],
+  "refs": [
+  ],
+  "charter_refs": [
+  ],
+  "text": [
+    {"ctx": "body", "label": "1", "path": "", "text": "This by-law amends the indicated provisions of the 2026 FIFA World Cup By-law No. 14514."},
+    {"ctx": "body", "label": "2", "path": "", "text": "In section 10, Council strikes out “[Reserved]” and substitutes the following:"},
+    {"ctx": "body", "label": "2", "path": "", "text": "“Designation"},
+    {"ctx": "body", "label": "2", "path": "", "text": "10.1 Council designates the 2026 FIFA World Cup as a special event."},
+    {"ctx": "body", "label": "2", "path": "", "text": "Principal and accessory uses"},
+    {"ctx": "body", "label": "2", "path": "", "text": "10.2 Council hereby authorizes the Director of Planning to relax the Zoning and Development By-law to permit, during the event period, on any site approved by the Director of Planning, any use related to the 2026 FIFA World Cup.”."},
+    {"ctx": "body", "label": "3", "path": "", "text": "This by-law is to come into force and take effect on the date of its enactment."}
+  ]
+}

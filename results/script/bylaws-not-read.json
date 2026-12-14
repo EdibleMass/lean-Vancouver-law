@@ -1,0 +1,25 @@
+{
+  "layer": "script (not proved)",
+  "about": "Registered by-law PDFs this program stopped on rather than guess. Nothing of them is encoded.",
+  "extracted_with": "pdftotext version 24.02.0",
+  "bylaws": [
+    {
+      "number": 9283,
+      "manifest_id": "bylaw-9283.pdf",
+      "sha256": "d42dfa3ad51bf5bcb5509c22e94a13d5df22868634d6d67b65655b9b992664e4",
+      "stopped_at": "no text layer on any of its 5 pages (a scan?); not read without OCR"
+    },
+    {
+      "number": 14514,
+      "manifest_id": "bylaw-14514.pdf",
+      "sha256": "74fc81aade460fd1e8a9e33c293708e645b75a588c3bb6f6585d481eeb95bd3a",
+      "stopped_at": "first line is not 'BY-LAW NO. n': ['CITY OF VANCOUVER']"
+    },
+    {
+      "number": 14606,
+      "manifest_id": "bylaw-14606.pdf",
+      "sha256": "25a4e3dd4905ee50483256f2880f1b6605b29f76a49971a180ec0bf9043009db",
+      "stopped_at": "first line is not 'BY-LAW NO. n': ['CITY OF VANCOUVER']"
+    }
+  ]
+}

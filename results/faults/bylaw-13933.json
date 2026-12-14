@@ -1,0 +1,15 @@
+{
+  "instrument": "bylaw-13933",
+  "about": "Faults in the encoded text. Each record is a statement about the values this project encoded from the source named in it, proved by the Lean theorem named in it. None is a statement that the law is wrong: the cause may lie in the source file, in this project's parser, or in the enactment, and telling them apart is legal review, which has not been done.",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "653da3620ec69f5114437450cdffe47da90bc02c3d20d221bda8a7203c484532",
+    "manifest_id": "bylaw-13933.pdf",
+    "received_at": "2026-12-14T08:11:25Z",
+    "how": "uploaded by the maintainer in a working session (file name 13933.pdf); source URL and download time not given"
+  },
+  "count": 0,
+  "triaged_as_parser_artefacts": 0,
+  "faults": []
+}

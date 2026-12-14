@@ -1,7 +1,8 @@
 # Sources
 
 Status at 2026-12-14. The Vancouver Charter has been fetched and read
-first-hand. Five City by-laws have been read from PDFs the maintainer supplied,
+first-hand. 42 City by-law PDFs supplied by the maintainer have been assessed
+and 39 of them read,
 and the City's Terms of Use from a copy of the page the maintainer supplied.
 The City's sites still refuse this project's build container, so nothing has
 been fetched from them, and the gaps are marked rather than filled from memory.
@@ -24,7 +25,7 @@ checked and how:
 | Vancouver Charter, BC Laws (CiviX API) | XML, one document for the whole Act **[read]** | the publisher's own text; no scan, no OCR **[read]** | no status attribute and no "current to" date in the XML; a repealed or not-in-force provision is a numbered entry whose whole text is a bracketed note **[read]** | King's Printer Licence – British Columbia v1.1, read; statement required by s. 3.3 is in [NOTICE.md](NOTICE.md) **[read]** | yes; `robots.txt` disallows generic agents, the API page invites API use (see below) |
 | Vancouver Charter, A2AJ capture | Parquet row: Markdown text plus a JSON map of sections | derived from the BC Laws XML | whatever BC Laws showed on 2026-11-28 | dataset card says MIT; underlying text remains BC's | yes (Hugging Face) |
 | City of Vancouver consolidated by-laws | PDF, one per by-law | **[not assessed]** — no consolidated copy obtained | "consolidated to" date on the cover page and under the title **[upload]**; nothing machine-readable known | City Terms of Use, read **[upload]**: non-commercial reproduction with a copyright notice and the terms' URL; see [NOTICE.md](NOTICE.md) | **no** — Cloudflare returns 403 |
-| City of Vancouver individual (as-enacted) by-laws | PDF, one per by-law **[upload]** | five files: born-digital, from Word, embedded fonts, no OCR; plan pages are images with no text **[read]** | no consolidation date; enactment date and expiry are in the words **[read]** | same Terms of Use | **no**; files supplied by the maintainer |
+| City of Vancouver by-laws as supplied (42 files) | PDF, one per by-law **[upload]** | 41 born-digital from Word, no OCR; 1 scan with no text layer (9283); plans are images or drawings **[read]** | BIA and amending by-laws: no consolidation date, enactment date in the words; 14514 and 14606: a printed date on the cover **[read]** | same Terms of Use | **no**; files supplied by the maintainer |
 
 ## 1. Vancouver Charter — BC Laws
 
@@ -201,11 +202,13 @@ the URL when it is not known (section 4).
   **[snippet]**; whether it still resolves is **[not assessed]**.
 - **Format.** PDF, one file per by-law. **[snippet]** / maintainer's example.
 
-### Text-layer quality — [not assessed] for consolidated copies
+### Text-layer quality
 
-No consolidated copy has been obtained. Five as-enacted copies have, and were
-assessed by the steps below (section 4). Each new file gets the same recorded
-assessment before it is parsed:
+The 42 files supplied so far were assessed by the steps below (section 4).
+Three of them may be consolidated copies (9283, 14514, 14606, which carry a
+cover page); none of the three has been read, so whether they are is
+**[not assessed]**. Each new file gets the same recorded assessment before it
+is parsed:
 
 1. producer and creation tool (`pdfinfo`), and whether fonts are embedded text
    fonts or the file is page images with an OCR layer (`pdffonts`, `pdfimages -list`);
@@ -266,63 +269,123 @@ with `page_url`.
   entry (14736) but no designation entry, and 14634 is the only number absent
   from the run 14628–14641. The other 21 BIAs each have a designation entry.
 
-## 4. City of Vancouver — individual (as-enacted) by-laws
+## 4. City of Vancouver — by-laws as supplied
 
-### The five files supplied on 2026-12-14
+### The files supplied on 2026-12-14
 
-**[upload]** Five PDFs uploaded by the maintainer in a working session, under
-their by-law numbers as file names. **The source URL and the download time were
-not given.** The manifest records `url: null` and `retrieved_at: null`, and
-`received_at` is when this project registered them
-(`python3 tools/fetch.py add bylaw-N.pdf - FILE`). Every fault and result
-record for them carries the same nulls. The files are cached under
-`src-data/uploads/`, which is not committed.
+**[upload]** 42 PDFs uploaded by the maintainer in a working session, in six
+batches, each under its by-law number as the file name. **The source URLs and
+download times were not given.** The manifest records `url: null` and
+`retrieved_at: null` for each, its SHA-256 and size, and `received_at`, the
+time this project registered it (`python3 tools/fetch.py add bylaw-N.pdf - FILE`).
+Every fault and result record for them carries the same nulls. The files are
+cached under `src-data/uploads/`, which is not committed.
 
-| No. | Citation name (s. 1) | Enacted (as printed) | Pages | Bytes | SHA-256 |
+| No. | Kind | Name (citation name, else title on the City's list or as printed) | Pages | PDF created | Encoded |
 |---|---|---|---|---|---|
-| 13632 | 2023 Robson Street Business Improvement Area Grant Allocation By-law | 28 March 2023 | 5 | 116,438 | `35d111c108a4126e…` |
-| 13929 | 2024 Chinatown BIA Designation By-law | 12 March 2024 | 2 | 308,875 | `9a2e9766cc2c4b10…` |
-| 13930 | 2024 Chinatown Business Improvement Area Grant Allocation By-law | 12 March 2024 | 5 | 110,178 | `a58ead55a6b0687f…` |
-| 13931 | 2024 Fraser Street BIA Designation By-law | 12 March 2024 | 2 | 389,504 | `e19fa99969703bbd…` |
-| 13932 | 2024 Fraser Street Business Improvement Area Grant Allocation By-law | 12 March 2024 | 5 | 114,387 | `c5add7b24762033d…` |
+| 9283 | general | Advance Real Property Tax By-law | 5 | 2006-05-18 | no |
+| 12654 | BIA designation | 2020 Downtown Vancouver BIA Designation By-law | 2 | 2020-03-05 | yes |
+| 12655 | BIA grant allocation | 2020 Downtown Vancouver Business Improvement Area Grant Allocation By-law | 4 | 2020-03-05 | yes |
+| 13297 | BIA designation | 2022 Commercial Drive BIA Designation By-law | 2 | 2022-03-30 | yes |
+| 13298 | BIA grant allocation | 2022 Commercial Drive Business Improvement Area Grant Allocation By-law | 4 | 2022-03-30 | yes |
+| 13631 | BIA designation | 2023 Robson Street BIA Designation By-law | 2 | 2023-03-27 | yes |
+| 13632 | BIA grant allocation | 2023 Robson Street Business Improvement Area Grant Allocation By-law | 5 | 2023-03-27 | yes |
+| 13929 | BIA designation | 2024 Chinatown BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13930 | BIA grant allocation | 2024 Chinatown Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13931 | BIA designation | 2024 Fraser Street BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13932 | BIA grant allocation | 2024 Fraser Street Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13933 | BIA designation | 2024 Gastown BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13934 | BIA grant allocation | 2024 Gastown Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13937 | BIA designation | 2024 Point Grey Village BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13938 | BIA grant allocation | 2024 Point Grey Village Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13939 | BIA designation | 2024 South Granville BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13940 | BIA grant allocation | 2024 South Granville Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13941 | BIA designation | 2024 Strathcona BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13942 | BIA grant allocation | 2024 Strathcona Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13943 | BIA designation | 2024 Victoria Drive BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13944 | BIA grant allocation | 2024 Victoria Drive Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 13945 | BIA designation | 2024 Yaletown BIA Designation By-law | 2 | 2024-03-15 | yes |
+| 13946 | BIA grant allocation | 2024 Yaletown Business Improvement Area Grant Allocation By-law | 5 | 2024-03-15 | yes |
+| 14280 | BIA designation | 2025 Cambie Village BIA Designation By-law | 2 | 2025-03-04 | yes |
+| 14281 | BIA grant allocation | 2025 Cambie Village Business Improvement Area Grant Allocation By-law | 5 | 2025-03-04 | yes |
+| 14282 | BIA designation | 2025 Hastings North BIA Designation By-law | 2 | 2025-03-12 | yes |
+| 14283 | BIA grant allocation | 2025 Hastings North Business Improvement Area Grant Allocation By-law | 5 | 2025-03-04 | yes |
+| 14284 | BIA designation | 2025 Collingwood BIA Designation By-law | 2 | 2025-03-04 | yes |
+| 14285 | BIA grant allocation | 2025 Collingwood Business Improvement Area Grant Allocation By-law | 5 | 2025-03-04 | yes |
+| 14514 | general | 2026 FIFA World Cup By-law | 40 | 2025-11-27 | no |
+| 14600 | amending | A By-law to amend the 2026 FIFA World Cup By-law No. 14514 regarding miscellaneous amendments | 1 | 2026-02-04 | yes |
+| 14606 | general | Abandoned and Vacated Buildings By-law | 12 | 2026-02-04 | no |
+| 14628 | BIA designation | 2026 Dunbar Village BIA Designation By-law | 2 | 2026-03-03 | yes |
+| 14629 | BIA grant allocation | 2026 Dunbar Village Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14630 | BIA designation | 2026 Hastings Crossing BIA Designation By-law | 2 | 2026-03-03 | yes |
+| 14631 | BIA grant allocation | 2026 Hastings Crossing Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14633 | BIA grant allocation | 2026 Kerrisdale Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14635 | BIA grant allocation | 2026 Kitsilano 4th Avenue Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14637 | BIA grant allocation | 2026 Mount Pleasant Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14639 | BIA grant allocation | 2026 West Broadway Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14641 | BIA grant allocation | 2026 West End Business Improvement Area Grant Allocation By-law | 5 | 2026-03-03 | yes |
+| 14759 | amending | A By-law to amend the Abandoned and Vacated Buildings By-law No. 14606 regarding a miscellaneous amendment | 1 | 2026-07-08 | yes |
 
-Full hashes are in `data/source-manifest.json`. All five numbers are on the
-City's list of consolidated by-laws, and each title there equals the citation
-name the by-law gives itself in s. 1 (kernel-proved, `catalogue_title`).
+"Kind" is the City list's grouping (`data/catalogue.csv`), except for the two
+amending by-laws, which are not on the list. 40 of the 42 numbers are on the
+list. For 36 of the 37 encoded by-laws on it, the list's title is the citation
+name the by-law gives itself in s. 1 (kernel-proved, `catalogue_title`); for
+13937 the list prints "By law" without the hyphen.
 
 ### Text-layer assessment
 
 **[read, 2026-12-14]**, by `pdfinfo`, `pdffonts`, `pdfimages -list` and
 `pdftotext` (poppler 24.02.0):
 
-1. **Born-digital.** Creator "Acrobat PDFMaker 22 for Word" (13632) or
-   "… 23 for Word" (the others); producer Adobe PDF Library 22.3.39 or
-   23.6.96; tagged PDF. Fonts are embedded subsets of text fonts: Arial and
-   Arial Bold in all five, Trebuchet MS in the three grant by-laws, Times New
-   Roman in 13931. No page is a scan and there is no OCR layer.
-2. **Characters per page.** 13632: 2,325 / 2,242 / 2,017 / 2,389 / 683.
-   13930: 2,310 / 2,238 / 2,182 / 2,296 / 602. 13932: 2,338 / 2,242 / 2,182 /
-   2,296 / 602. 13929: 1,193 / 1. 13931: 1,199 / 1. Page 2 of each designation
-   by-law is a single 1700 × 2200 greyscale image — the plan of the area — with
-   no text. It is recorded as not read.
-3. **Reading order.** One column, no page numbers, no running headers or
-   footers. `pdftotext` emits a few lines out of top-to-bottom order (two or
-   three per grant by-law, each next to a designator such as "(f)"), so the
-   parser rebuilds rows from positions (MODEL.md). In 13930 and 13932 one
-   paragraph, 4(p), continues across a page break; in 13632 none does.
-4. **Glyphs.** The only characters outside ASCII are curly quotes and
-   apostrophes; no ligatures, soft hyphens or private-use glyphs. Words that
-   touch with no space are joined by the parser: the superscript ordinal in
-   the enactment line of 13632, 13929 and 13931 ("28" + "th", "12" + "th"),
-   and "F" + "raser" at a change of font in 13932. 13929's text layer has a
-   stray "_" before "Signed"; it is kept as printed.
-5. **Not parsed:** the two plans. There are no tables or forms.
+1. **Born-digital, 41 of 42.** Creator "Acrobat PDFMaker 17 for Word" (2020)
+   up to "… 26 for Word" (2026); tagged PDF. Fonts are embedded subsets of
+   Arial (regular, bold, italic), Trebuchet MS and Times New Roman, except in 12654 and
+   12655 (2020), whose fonts are not embedded. Their text was spot-checked by
+   rendering page 1 of 12655 beside the extracted text: the same words. Both
+   rest on the same font encoding, so this cannot catch an encoding error; it
+   shows the text is not garbled.
+2. **One scan: 9283.** Producer "Xerox WCP 165", created 2006-05-18; five
+   pages, each a single 2552 × 3296 black-and-white image, with no text layer
+   and no OCR. Page 1 is a cover: "CITY OF VANCOUVER / BRITISH COLUMBIA", the
+   City's crest, "ADVANCE REAL PROPERTY TAX BY-LAW NO. 9283". Not read.
+3. **Characters per page** (non-blank characters of `pdftotext` output).
+   Grant allocation by-laws: 4 or 5 pages, 1,655–2,114 on each full page.
+   Designation by-laws: 957–994 on page 1. One-page amending
+   by-laws: 745 and 453.
+4. **Plans.** Page 2 of 15 designation by-laws is one image and no text (a
+   1700 × 2200 greyscale image; in 13941, 2200 × 1700 in colour). In 12654 the
+   plan is drawn as vector graphics, with the caption "Downtown Vancouver BIA"
+   as text; the parser counts those 20 characters and does not read them.
+5. **Reading order.** One column; no running headers or footers. Page
+   numbers are printed only in 12655, centred at the foot of pages 2 and 3.
+   `pdftotext` emits a few rows out of top-to-bottom order, next to
+   designators, so the parser rebuilds rows from positions. In 12655 three
+   designators are set in a larger font than their words and share only their
+   bottom edge with them. In 19 grant by-laws one paragraph continues across
+   a page break.
+6. **Glyphs.** The only characters outside ASCII are curly quotes and the
+   curly apostrophe; no ligatures, soft hyphens or private-use glyphs. Words
+   printed touching are joined without a space: an ordinal suffix ("28" +
+   "th") in the enactment line, or a change of font inside a word ("F" +
+   "raser" in 13932). Three rows end in a hyphen, each inside a compound
+   ("non-" / "grant", "by-" / "laws"); the hyphen is kept. 13929's text
+   layer has a stray "_" before "Signed"; it is kept as printed.
+7. **Not parsed:** the plans; 9283; and 14514 and 14606, which are printed
+   in another layout. Each has a cover page ("CITY OF VANCOUVER / BRITISH
+   COLUMBIA", the crest as an image, the title, and "This By-law is printed
+   under and by authority of the Council of the City of Vancouver" with a date:
+   November 26, 2025 for 14514, February 3, 2026 for 14606). 14514 then has a
+   table of contents. The provisions sit under "SECTION n" headings with
+   decimal numbers ("1.1", "2.1"), and definitions have lettered items of their
+   own. The parser does not read this layout yet and stops at the first line.
 
-**Currency.** None carries a "consolidated to" date or a bracketed date under
-the title, which the list page says consolidated copies carry. So these are
-read as as-enacted copies. Whether they are the files the City's list links
-to is **[not assessed]**. 13632's PDF metadata gives creation and modification
-on 2023-03-27, the day before the enactment date it prints; recorded, not
+**Currency.** None of the BIA or amending by-laws carries a "consolidated to"
+date or a bracketed date under the title, which the list page says
+consolidated copies carry. So they are read as as-enacted copies. Whether they
+are the files the City's list links to is **[not assessed]**. The copy of
+14514 is dated November 26, 2025, before 14600 (enacted February 3, 2026)
+amended it. 13632's PDF metadata gives creation and modification on
+2023-03-27, the day before the enactment date it prints; recorded, not
 interpreted.
 
 ### Other hosts
@@ -351,19 +414,24 @@ explicit Charter authority. From the catalogue:
 | 9360 | Ticket Offences By-law | cites the Charter (s. 482.1) **[snippet]** and many *other* by-laws' sections, so it tests cross-instrument references — useful second, not first |
 | 12654 | 2020 Downtown Vancouver BIA Designation By-law | the maintainer's example URL; short, good as a first PDF text-layer probe |
 
-The first by-laws actually encoded are the five the maintainer supplied
-(section 4): short, as-enacted BIA by-laws, not the candidates above. A long
-consolidated by-law with many internal references is still to come.
+The first by-laws actually encoded are those the maintainer supplied
+(section 4): mostly short, as-enacted BIA by-laws, not the candidates above.
+12654 is among them. A long by-law with many internal references is still to
+come; 14514 and 14606 are the nearest, once their layout is read.
 
 ## 6. Open items
 
-1. City of Vancouver: the URL and download time of the five supplied PDFs
-   (the manifest has `null` for both); the list page's URL; a consolidated
-   copy, to assess that format too. 13631, Robson Street's designation by-law,
-   which 13632 s. 3 relies on, was not supplied.
-2. BC Laws: the consolidation's "current to" date is not in the XML. The HTML
+1. City of Vancouver: the URL and download time of the 42 supplied PDFs
+   (the manifest has `null` for both); the list page's URL.
+2. 9283 is a scan with no text layer. Reading it needs OCR, which would put a
+   new, error-prone step into the trusted code; not done without the
+   maintainer's decision.
+3. 14514 and 14606 are in the printed layout described in section 4; the
+   parser does not read it yet. Once they are encoded, the citations in the
+   amending by-laws 14600 and 14759 can be checked against them.
+4. BC Laws: the consolidation's "current to" date is not in the XML. The HTML
    pages or the Tables of Legislative Changes may state it; neither has been
    fetched.
-3. Reconcile the A2AJ capture's section counts with this project's parse, or
+5. Reconcile the A2AJ capture's section counts with this project's parse, or
    drop the capture.
-4. Regulations under the Charter (`regvanch`): out of scope so far; decide.
+6. Regulations under the Charter (`regvanch`): out of scope so far; decide.

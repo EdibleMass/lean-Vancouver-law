@@ -79,6 +79,9 @@ DESIG = re.compile(r"\(([0-9]+|[a-z]{1,4}|[A-Z]{1,4})\)")
 DEF_HEAD = re.compile(r"“([^”]+)”\s+(?:means|mean|includes|include)\b")
 NOTE = re.compile(r"(?:\[(?:Repealed|Not in force)\b[^\]]*\]\s*)+")
 CITATION = re.compile(r"for citation, is the “([^”]+)”")
+CLERK = re.compile(r"(?:Acting )?City Clerk")     # the last line of the signatures
+AMENDS = re.compile(r"This by-law amends the indicated provisions of (?:the )?(.+) No\. (\d+)\.")
+ATTACHED_MAX = 100  # characters: more text than this after the signatures stops the run
 LEVEL = {"num": "subsection", "alpha": "paragraph", "roman": "subparagraph", "upper": "clause"}
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii",
          "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx"]
@@ -147,18 +150,24 @@ def rows_of(pages, count):
     after the words beside it), so rows are rebuilt from the positions."""
     out = []
     for pno, lines in enumerate(pages, 1):
-        segs = sorted(((ws[0].y0, ws[0].x0, Seg(ws[0].x0, ws[-1].x1, line_text(ws, count)))
-                       for ws in lines), key=lambda t: (t[0], t[1]))
+        segs = sorted(((ws[0].y0, ws[0].y1, ws[0].x0, Seg(ws[0].x0, ws[-1].x1, line_text(ws, count)))
+                       for ws in lines), key=lambda t: (t[0], t[2]))
         cur = None
-        for y, _, seg in segs:
-            if cur is not None and abs(y - cur[0]) <= 2.0:
-                cur[1].append(seg)
+        for top, bottom, _, seg in segs:
+            # Same row if the tops or the bottoms agree: a designator set in a
+            # larger font than its words shares their bottom, not their top.
+            if cur is not None and (abs(top - cur[0]) <= 2.0 or abs(bottom - cur[1]) <= 2.0):
+                cur[2].append(seg)
+                if abs(top - cur[0]) > 2.0:
+                    count["rows_joined_by_their_bottoms"] += 1
             else:
-                cur = (y, [seg])
+                cur = (top, bottom, [seg])
                 out.append(cur + (pno,))
         if not lines:
             count["pages_without_text"] += 1
-    return [Row(p, y, sorted(s, key=lambda g: g.x)) for y, s, p in out]
+    # A row's position is its bottom edge, which pieces in different font
+    # sizes share; gaps between rows (the line step) are measured on it.
+    return [Row(p, bottom, sorted(s, key=lambda g: g.x)) for _, bottom, s, p in out]
 
 
 # -- designators -------------------------------------------------------
@@ -213,6 +222,10 @@ class Bylaw:
         self.defs, self.refs, self.charter_refs = [], [], []
         self.external, self.unfixed, self.old_style, self.misses = [], [], [], []
         self.named = []
+        self.attached = {}          # page -> characters of text after the signatures
+        self.page_numbers = []      # pages whose printed page number was dropped
+        self.amends = None          # {"name", "number"} when this by-law amends another
+        self.amended_refs = []      # citations of the amended by-law's provisions
 
     # rows -> provisions and passages
 
@@ -227,7 +240,7 @@ class Bylaw:
         for k, row in enumerate(body):
             text = " ".join(s.text for s in row.segs)
             if text.startswith("ENACTED by Council"):
-                self.back = [" ".join(s.text for s in r.segs) for r in body[k:]]
+                self.read_back(body[k:])
                 break
             head = row.segs[0]
             if len(row.segs) > 2:
@@ -251,6 +264,29 @@ class Bylaw:
         else:
             raise Unrecognised("no 'ENACTED by Council' line: the end of the by-law was not found")
         self.finish_sections()
+
+    def read_back(self, rows):
+        """ENACTED ... / the signatures, ending at the City Clerk's line.
+        A page after that is an attachment (the plan of a designation
+        by-law): its words, if any, are counted and not read. More than a
+        few words there could be a schedule, so the run stops instead."""
+        texts = [" ".join(s.text for s in r.segs) for r in rows]
+        end = next((j for j, t in enumerate(texts) if CLERK.fullmatch(t)), None)
+        if end is None:
+            raise Unrecognised("no 'City Clerk' line after 'ENACTED': the end of the "
+                               "signatures was not found")
+        self.back = texts[:end + 1]
+        after = rows[end + 1:]
+        if any(r.page == rows[end].page for r in after):
+            raise Unrecognised(f"words after the signatures on page {rows[end].page}")
+        chars = collections.Counter()
+        for r in after:
+            chars[r.page] += sum(len(squeeze(s.text)) for s in r.segs)
+        for page, n in sorted(chars.items()):
+            if n > ATTACHED_MAX:
+                raise Unrecognised(f"page {page} follows the signatures and has {n} characters "
+                                   f"of text: a schedule? not read by this program")
+            self.attached[page] = n
 
     def read_front(self, rows):
         """BY-LAW NO. n / the long title / THE COUNCIL ... enacts as follows:"""
@@ -401,6 +437,16 @@ class Bylaw:
                     else:
                         self.external.append({**rec, "of": name})
                     continue
+                if self.amends is not None and label != "1":
+                    # "In section 10, Council strikes out ...": the amended by-law's section.
+                    target = refs.resolve_relative(c, None, [])
+                    if target is None:
+                        self.unfixed.append({**rec, "quote": quote,
+                                             "why": "relative citation in an amending by-law"})
+                    else:
+                        self.amended_refs.append({"site": site, "ctx": "body", "label": target[0],
+                                                  "sub": target[1], "cite": c["text"]})
+                    continue
                 target = refs.resolve_relative(c, label, node.path)
                 if target is None:
                     self.unfixed.append({**rec, "quote": quote,
@@ -414,8 +460,9 @@ class Bylaw:
                                   "sub": target[1], "cite": c["text"]})
             for _, words in misses:
                 self.misses.append({"site": site, "words": words})
-            for name in names_in(p["text"]):
-                self.named.append({"site": site, "name": name})
+            for name, num in names_in(p["text"]):
+                self.named.append({"site": site, "name": name,
+                                   **({"number": num} if num is not None else {})})
 
     # checks and output
 
@@ -433,6 +480,26 @@ class Bylaw:
             seen.add(id(node))
             out.append(p["text"])
         return out + self.back
+
+    def split_provisions(self):
+        """Provisions with no subdivisions whose words fall into more than one
+        passage, not counting definitions. Not wrong in itself (quoted text
+        with its own headings, a second paragraph), but it is what a line
+        step read too small looks like: a sentence cut in two. For review."""
+        by = collections.defaultdict(list)
+        for p in self.passages:
+            by[id(p["node"])].append(p)
+        out = []
+        for ps in by.values():
+            node = ps[0]["node"]
+            path = path_str(node.path)
+            subs = node.sec["subs"]
+            parent = any(q.startswith(path) and q != path for q in subs) if path else bool(subs)
+            plain = [p for p in ps if "term" not in p]
+            if not parent and len(plain) > 1:
+                out.append({"site": node.sec["label"] + path, "passages": len(ps),
+                            "starts": [p["text"][:50] for p in ps]})
+        return out
 
     def text_entries(self):
         return [{"ctx": "body", "label": p["node"].sec["label"], "path": path_str(p["node"].path),
@@ -452,8 +519,10 @@ NAME_SKIP = {"This", "That", "Such", "Each", "Any", "The", "A", "An", "Every", "
 
 def names_in(text):
     """Names of instruments: capitalised words ending in Act, By-law or
-    Charter. Quoted words (defined terms, the by-law's own citation name)
-    are skipped. Script-level only; nothing is checked against these."""
+    Charter, with a year in front if one is printed there, and the number
+    if "No. n" follows. Quoted words (defined terms, the by-law's own
+    citation name) are skipped. (name, number or None) pairs. Script-level
+    only; nothing is checked against these."""
     text = re.sub(r"“[^”]*”", lambda m: " " * len(m.group(0)), text)
     toks = text.split()
     out = []
@@ -468,12 +537,41 @@ def names_in(text):
         while words and (words[0] in NAME_LINK or words[0] in NAME_SKIP):
             words = words[1:]
         if words and NAME_WORD.match(words[0]):
-            out.append(" ".join(words + [m.group(1)]))
+            if len(words) == i - j and j > 0 and re.fullmatch(r"\d{4}", toks[j - 1]):
+                words = [toks[j - 1]] + words           # "2026 FIFA World Cup By-law"
+            name = " ".join(words + [m.group(1)])
+            d = re.fullmatch(r"(\d+)[.,;:)]*", toks[i + 2]) \
+                if toks[i + 1:i + 2] == ["No."] and i + 2 < len(toks) else None
+            out.append((name, int(d.group(1)) if d else None))
     return out
 
 
 def squeeze(s):
     return re.sub(r"\s+", "", s)
+
+
+def raw_read(raw, bl):
+    """`pdftotext -raw` output, less what the parser set aside on purpose:
+    pages after the signatures, and the one line on a page that is its
+    dropped page number. Pages are separated by form feeds."""
+    pages = raw.split("\f")
+    if pages and pages[-1].strip() == "":
+        pages = pages[:-1]
+    if len(pages) != bl.count["pages"]:
+        raise Unrecognised(f"-raw gives {len(pages)} pages, -bbox-layout {bl.count['pages']}")
+    out = []
+    for no, text in enumerate(pages, 1):
+        if no in bl.attached:
+            continue
+        if no in bl.page_numbers:
+            lines = text.split("\n")
+            hits = [i for i, line in enumerate(lines) if line.strip() == str(no)]
+            if len(hits) != 1:
+                raise Unrecognised(f"page {no}: the page number is on {len(hits)} lines of -raw")
+            del lines[hits[0]]
+            text = "\n".join(lines)
+        out.append(text)
+    return "\n".join(out)
 
 
 def fidelity(encoded_words, raw):
@@ -494,18 +592,45 @@ def parse_bbox(xhtml, number):
     bl = Bylaw(number)
     pages = read_bbox(xhtml)
     bl.count["pages"] = len(pages)
-    bl.read(rows_of(pages, bl.count))
+    if not any(pages):
+        raise Unrecognised(f"no text layer on any of its {len(pages)} pages (a scan?); "
+                           f"not read without OCR")
+    bl.read(drop_page_numbers(rows_of(pages, bl.count), bl))
+    first = bl.passages[0]["text"] if bl.passages else ""
+    m = AMENDS.fullmatch(first)
+    if m:
+        bl.amends = {"name": m.group(1), "number": int(m.group(2))}
+    elif re.search(r"\bamends?\b", first):
+        raise Unrecognised(f"section 1 speaks of amending, in words not recognised: {first[:80]!r}")
     bl.scan()
-    bl.not_read = [f"page {i}: no text layer (an image); not read"
-                   for i, lines in enumerate(pages, 1) if not lines]
-    m = CITATION.search(bl.passages[0]["text"]) if bl.passages else None
+    bl.not_read = sorted(
+        [(i, f"page {i}: no text layer (an image); not read")
+         for i, lines in enumerate(pages, 1) if not lines] +
+        [(i, f"page {i}: follows the signatures; its {n} characters of text are not read")
+         for i, n in bl.attached.items()])
+    bl.not_read = [t for _, t in bl.not_read]
+    m = CITATION.search(first)
     bl.citation_name = m.group(1) if m else None
     return bl
 
 
+def drop_page_numbers(rows, bl):
+    """A page's last row, if it is nothing but that page's own number, is a
+    printed page number: dropped, and the page noted."""
+    last = {}
+    for k, r in enumerate(rows):
+        last[r.page] = k
+    drop = {k for page, k in last.items()
+            if len(rows[k].segs) == 1 and rows[k].segs[0].text == str(page)}
+    bl.page_numbers = sorted(rows[k].page for k in drop)
+    if drop:
+        bl.count["page_numbers_dropped"] = len(drop)
+    return [r for k, r in enumerate(rows) if k not in drop]
+
+
 def parse_pdf(path, number):
     bl = parse_bbox(pdftotext(path, "-bbox-layout"), number)
-    bl.fidelity = fidelity(bl.words_in_order(), pdftotext(path, "-raw"))
+    bl.fidelity = fidelity(bl.words_in_order(), raw_read(pdftotext(path, "-raw"), bl))
     return bl
 
 
@@ -520,6 +645,31 @@ def catalogue_titles():
         return {int(r["number"]): r["title"] for r in csv.DictReader(f)}
 
 
+def record_not_read(stopped, docs, found, version, whole):
+    """results/script/bylaws-not-read.json: every registered by-law the
+    program stopped on, and why. Rewritten whole only on a run over every
+    registered file; a run over some numbers updates their entries."""
+    path = os.path.join(SCRIPT, "bylaws-not-read.json")
+    old = {}
+    if not whole and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            old = {e["number"]: e for e in json.load(f)["bylaws"]}
+    for n in list(old):
+        if n in stopped or os.path.exists(os.path.join(INSTRUMENTS, f"bylaw-{n}.json")):
+            old.pop(n)
+    for n, why in stopped.items():
+        rec = docs[found[n]]
+        old[n] = {"number": n, "manifest_id": found[n], "sha256": rec["sha256"], "stopped_at": why}
+    os.makedirs(SCRIPT, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"layer": "script (not proved)",
+                   "about": "Registered by-law PDFs this program stopped on rather than guess. "
+                            "Nothing of them is encoded.",
+                   "extracted_with": version,
+                   "bylaws": [old[n] for n in sorted(old)]}, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
 def main(argv):
     version = pdftotext_version()
     docs = manifest()
@@ -527,7 +677,7 @@ def main(argv):
     wanted = [int(a) for a in argv] or sorted(found)
     if not wanted:
         sys.exit("no bylaw-<n>.pdf registered in data/source-manifest.json")
-    parsed = {}
+    parsed, stopped = {}, {}
     for n in wanted:
         if n not in found:
             sys.exit(f"bylaw-{n}.pdf is not registered; use tools/fetch.py add")
@@ -539,10 +689,16 @@ def main(argv):
         try:
             bl = parse_pdf(path, n)
         except Unrecognised as e:
-            sys.exit(f"bylaw-{n}: UNRECOGNISED: {e}")
+            stopped[n] = str(e)
+            print(f"bylaw-{n}: not read: {e}", file=sys.stderr)
+            continue
         if not bl.fidelity["equal"]:
             sys.exit(f"bylaw-{n}: encoded words differ from the text layer: {bl.fidelity}")
         parsed[n] = (bl, rec, found[n])
+    again = [n for n in stopped if os.path.exists(os.path.join(INSTRUMENTS, f"bylaw-{n}.json"))]
+    if again:
+        sys.exit(f"read before, and now not read: {again}; nothing written")
+    record_not_read(stopped, docs, found, version, whole=not argv)
 
     # Names cited, against the citation names of every encoded by-law and the City's list.
     names = {}
@@ -578,6 +734,7 @@ def main(argv):
             "defs": bl.defs,
             "refs": bl.refs,
             "charter_refs": bl.charter_refs,
+            **({"amends": {**bl.amends, "refs": bl.amended_refs}} if bl.amends else {}),
             "text": bl.text_entries(),
         }
         os.makedirs(INSTRUMENTS, exist_ok=True)
@@ -599,6 +756,7 @@ def main(argv):
                 "references_to_this_instrument": len(bl.refs),
                 "references_to_the_charter": len(bl.charter_refs),
                 "citations_of_other_instruments": len(bl.external),
+                "citations_of_the_amended_bylaw": len(bl.amended_refs),
                 "relative_citations_not_fixed": len(bl.unfixed),
                 "citations_read_by_designator_shape": len(bl.old_style),
                 "keywords_with_no_citation_read": len(bl.misses),
@@ -606,12 +764,21 @@ def main(argv):
             },
             "line_step_points": round(bl.line_step, 2),
             "fidelity": bl.fidelity,
+            "set_aside_before_the_fidelity_check": {
+                "page_numbers_dropped_on_pages": bl.page_numbers,
+                "pages_after_the_signatures": sorted(bl.attached),
+            },
             "not_read": bl.not_read,
+            **({"amends": {**bl.amends, "citations": bl.amended_refs,
+                           "note": "Every citation outside section 1 is read as a citation of "
+                                   "the amended by-law, not of this one."}}
+               if bl.amends else {}),
             "instrument_names_read": named,
             "other_instruments_cited": bl.external,
             "relative_citations_not_fixed": bl.unfixed,
             "citations_read_by_designator_shape": bl.old_style,
             "keywords_with_no_citation_read": bl.misses,
+            "for_review_provisions_in_several_passages": bl.split_provisions(),
         }
         os.makedirs(SCRIPT, exist_ok=True)
         with open(os.path.join(SCRIPT, f"bylaw-{n}.json"), "w", encoding="utf-8") as f:

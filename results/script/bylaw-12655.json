@@ -1,0 +1,88 @@
+{
+  "instrument": "bylaw-12655",
+  "layer": "script (not proved)",
+  "source": {
+    "url": null,
+    "retrieved_at": null,
+    "sha256": "ef3125b63bda77581163923607c1bc5086e94fc9f1e246ff1d5a83e399ada2dd",
+    "manifest_id": "bylaw-12655.pdf",
+    "received_at": "2026-12-14T08:11:26Z",
+    "how": "uploaded by the maintainer in a working session (file name 12655.pdf); source URL and download time not given"
+  },
+  "extracted_with": "pdftotext version 24.02.0",
+  "counts": {
+    "citations_read": 4,
+    "lines_joined_at_a_hyphen": 2,
+    "page_numbers_dropped": 2,
+    "pages": 4,
+    "passages_after_the_first": 14,
+    "rows_joined_by_their_bottoms": 3,
+    "words_joined_without_space": 3,
+    "sections_encoded": 7,
+    "subdivisions_encoded": 31,
+    "passages_encoded": 52,
+    "definitions_encoded": 13,
+    "references_to_this_instrument": 3,
+    "references_to_the_charter": 1,
+    "citations_of_other_instruments": 0,
+    "citations_of_the_amended_bylaw": 0,
+    "relative_citations_not_fixed": 0,
+    "citations_read_by_designator_shape": 2,
+    "keywords_with_no_citation_read": 0,
+    "instrument_names_read": 3
+  },
+  "line_step_points": 11.88,
+  "fidelity": {
+    "check": "the encoded words, all whitespace removed, equal `pdftotext -raw` output with all whitespace removed",
+    "characters_compared": 6354,
+    "equal": true
+  },
+  "set_aside_before_the_fidelity_check": {
+    "page_numbers_dropped_on_pages": [
+      2,
+      3
+    ],
+    "pages_after_the_signatures": []
+  },
+  "not_read": [],
+  "instrument_names_read": [
+    {
+      "site": "2 \"business promotion scheme\"",
+      "name": "Vancouver Charter",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "3",
+      "name": "Downtown Vancouver Business Improvement Area Designation By-Law",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    },
+    {
+      "site": "4(k)",
+      "name": "Trustee Act",
+      "citation_name_of_encoded_bylaw": null,
+      "title_on_city_list_of": null
+    }
+  ],
+  "other_instruments_cited": [],
+  "relative_citations_not_fixed": [],
+  "citations_read_by_designator_shape": [
+    {
+      "site": "4(n)",
+      "cite": "subsection (b)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "4 (b)"
+    },
+    {
+      "site": "4(n)",
+      "cite": "subsection (o)",
+      "word": "subsection",
+      "read_as": "paragraph",
+      "target": "4 (o)"
+    }
+  ],
+  "keywords_with_no_citation_read": [],
+  "for_review_provisions_in_several_passages": []
+}

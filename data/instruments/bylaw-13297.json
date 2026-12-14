@@ -1,0 +1,47 @@
+{
+  "id": "bylaw-13297",
+  "module": "Bylaw13297",
+  "title": "By-law No. 13297, 2022 Commercial Drive BIA Designation By-law",
+  "number": 13297,
+  "citation_name": "2022 Commercial Drive BIA Designation By-law",
+  "long_title": "A By-law to Designate a Business Improvement Area in that area of the City known as Commercial Drive",
+  "notice": "Text of a City of Vancouver by-law. © City of Vancouver. Reproduced for non-commercial purposes under the City's Terms of Use, https://vancouver.ca/your-government/terms-of-use.aspx. An electronic copy as published by the City, not an official version.",
+  "source": {"url": null, "retrieved_at": null, "sha256": "e34e5ef9d16e3669772208c2e539385da7713b8a57db838e930955607a5e2c61", "manifest_id": "bylaw-13297.pdf", "received_at": "2026-12-14T08:11:25Z", "how": "uploaded by the maintainer in a working session (file name 13297.pdf); source URL and download time not given"},
+  "front": [
+    "BY-LAW NO. 13297",
+    "A By-law to Designate a Business Improvement Area in that area of the City known as Commercial Drive",
+    "THE COUNCIL OF THE CITY OF VANCOUVER, in public meeting, enacts as follows:"
+  ],
+  "back": [
+    "ENACTED by Council this 29th day of March, 2022",
+    "Signed “Kennedy Stewart”",
+    "Mayor",
+    "Signed “Katrina Leckovic”",
+    "City Clerk"
+  ],
+  "not_read": [
+    "page 2: no text layer (an image); not read"
+  ],
+  "sections": [
+    {"ctx": "body", "label": "1", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "2", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "3", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "4", "placeholder": false, "subs": [], "dead": []},
+    {"ctx": "body", "label": "5", "placeholder": false, "subs": [], "dead": []}
+  ],
+  "defs": [
+  ],
+  "refs": [
+    {"site": "3", "ctx": "body", "label": "2", "sub": "", "cite": "section 2"},
+    {"site": "4", "ctx": "body", "label": "2", "sub": "", "cite": "section 2"}
+  ],
+  "charter_refs": [
+  ],
+  "text": [
+    {"ctx": "body", "label": "1", "path": "", "text": "The name of this By-law, for citation, is the “2022 Commercial Drive BIA Designation By-law”."},
+    {"ctx": "body", "label": "2", "path": "", "text": "Council, by initiative, designates as a business improvement area that portion of the city outlined in black on the plan attached to and forming part of this By-law."},
+    {"ctx": "body", "label": "3", "path": "", "text": "The amount of money Council, from time to time, grants to an applicant for the planning and implementation of a business promotion scheme in the area designated under section 2 must not exceed, in aggregate, $5,650,000.00."},
+    {"ctx": "body", "label": "4", "path": "", "text": "Recovery by the city of the amount of money granted to an applicant is to be pursuant to the levy and imposition of a tax on class 5 and class 6 real property from the owners of land and improvements within the area designated under section 2."},
+    {"ctx": "body", "label": "5", "path": "", "text": "This By-law is to come into force and take effect on April 1, 2022, and is to expire and have no further force or effect after March 31, 2029."}
+  ]
+}

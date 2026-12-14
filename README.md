@@ -17,17 +17,18 @@ only a lawyer can say which. Each finding carries its source (URL and
 retrieval date, or `null` for a supplied file whose origin was not given, with
 the file's SHA-256) and `legal_review: pending`.
 
-## Status: Phase 1, Charter and first five by-laws (2026-12-14)
+## Status: Phase 1, Charter and 39 by-laws (2026-12-14)
 
 | Piece | State |
 |---|---|
 | Lean project (Lean 4.33.1, no dependencies), CI | builds in about 40 s |
 | Core checks and soundness theorems (`VancouverLaw/Basic.lean`, `VancouverLaw/Text.lean`) | proved, axiom-free |
 | **Vancouver Charter** (`VancouverLaw/Gen/Charter.lean`) | **encoded and kernel-checked** — see below |
-| **Five by-laws** (`VancouverLaw/Gen/Bylaw13632.lean`, `Bylaw13929` to `Bylaw13932`) | **encoded with their text and kernel-checked**, from PDFs the maintainer supplied — see below |
-| Charter sections a by-law cites | the grant by-laws cite s. 455 for a definition; it resolves. None of the five names the Charter section it is made under |
+| **39 by-laws** (`VancouverLaw/Gen/Bylaw<n>.lean`) | **encoded with their text and kernel-checked**, from 42 PDFs the maintainer supplied — see below |
+| 3 more by-laws supplied | **not encoded**: 9283 is a scan with no text layer; 14514 and 14606 are in a layout the parser does not read yet |
+| Charter sections a by-law cites | the 21 grant by-laws cite s. 455 for a definition; it resolves. None of the 39 names the Charter section it is made under |
 | Catalogue of 183 consolidated by-laws (`data/catalogue.csv`) | parsed; counts kernel-checked; linked to each encoded by-law |
-| Source inventory ([SOURCES.md](SOURCES.md)) | BC Laws read first-hand; five City PDFs and the City's Terms of Use read from copies the maintainer supplied; City sites still refuse the build container |
+| Source inventory ([SOURCES.md](SOURCES.md)) | BC Laws read first-hand; 42 City PDFs and the City's Terms of Use read from copies the maintainer supplied; City sites still refuse the build container |
 | What is trusted and what is proved ([MODEL.md](MODEL.md)) | written |
 | Notices ([NOTICE.md](NOTICE.md)) | King's Printer Licence statement; City of Vancouver copyright notice and Terms of Use URL, carried by every file with by-law text |
 
@@ -75,71 +76,88 @@ definition. None has had legal review.
 
 [MODEL.md](MODEL.md) has the full register.
 
-## The by-law slice
+## The by-laws
 
-Source: five PDFs uploaded by the maintainer on 2026-12-14. **Their source URLs
+Source: 42 PDFs uploaded by the maintainer on 2026-12-14. **Their source URLs
 and download times were not given**; the manifest records `null` for both and
-the SHA-256 of each file. Born-digital (from Word), with a text layer on every
-page except the plans. Details in [SOURCES.md](SOURCES.md).
+the SHA-256 of each file. [SOURCES.md](SOURCES.md) lists every file and
+assesses its text layer.
 
-| No. | Citation name |
-|---|---|
-| 13632 | 2023 Robson Street Business Improvement Area Grant Allocation By-law |
-| 13929 | 2024 Chinatown BIA Designation By-law |
-| 13930 | 2024 Chinatown Business Improvement Area Grant Allocation By-law |
-| 13931 | 2024 Fraser Street BIA Designation By-law |
-| 13932 | 2024 Fraser Street Business Improvement Area Grant Allocation By-law |
-
-The by-laws' words are in the repository, under the City's Terms of Use:
+39 are encoded, with their words, under the City's Terms of Use:
 non-commercial use, with the City's copyright notice and the terms' URL
 ([NOTICE.md](NOTICE.md)). They are electronic copies, not official versions.
 
+| Kind | By-laws |
+|---|---|
+| BIA designation (16) | 12654, 13297, 13631, 13929, 13931, 13933, 13937, 13939, 13941, 13943, 13945, 14280, 14282, 14284, 14628, 14630 |
+| BIA grant allocation, 2020 and 2022 form (2) | 12655, 13298 |
+| BIA grant allocation, 2023–2026 form (19) | 13632, 13930, 13932, 13934, 13938, 13940, 13942, 13944, 13946, 14281, 14283, 14285, 14629, 14631, 14633, 14635, 14637, 14639, 14641 |
+| Amending (2) | 14600 (amends 14514), 14759 (amends 14606) |
+
+Not encoded: 9283 (Advance Real Property Tax By-law), a 2006 scan with no
+text layer; 14514 (2026 FIFA World Cup By-law, 40 pages) and 14606 (Abandoned
+and Vacated Buildings By-law, 12 pages), printed with a cover page, "SECTION n"
+headings and decimal section numbers, which the parser does not read yet.
+
 **Kernel-proved** about each encoded by-law (`results/kernel/bylaw-<n>.json`):
 
-| | each grant allocation by-law | each designation by-law |
-|---|---|---|
-| Sections encoded | 8, no number repeated | 5, no number repeated |
-| Subdivision paths encoded | 45 | 0 |
-| Passages of text, each at an encoded provision | 67 | 5 |
-| Provisions whose words are encoded (every section and path, in order) | 53 of 53 | 5 of 5 |
-| Defined terms encoded | 13, none twice | 0 |
-| References to the by-law's own provisions: resolve / don't | 3 / 0 | 2 / 0 |
-| References to the Charter: resolve / don't | 1 / 0 (s. 455) | none |
-| Title on the City's list equals the by-law's own citation name | yes | yes |
+| | designation | grant, 2020/2022 | grant, 2023–2026 | amending |
+|---|---|---|---|---|
+| Sections encoded, no number repeated | 5 | 7 | 8 | 3 |
+| Subdivision paths encoded | 0 | 31 | 45 | 0 |
+| Passages of text, each at an encoded provision | 5 | 52 | 67 | 7 (14600), 3 (14759) |
+| Provisions whose words are encoded (all, in order) | 5 of 5 | 38 of 38 | 53 of 53 | 3 of 3 |
+| Defined terms encoded, none twice | 0 | 13 | 13 | 0 |
+| References to the by-law's own provisions: resolve / don't | 2 / 0 | 3 / 0 | 3 / 0 | none |
+| References to the Charter: resolve / don't | none | 1 / 0 (s. 455) | 1 / 0 (s. 455) | none |
+| Title on the City's list equals the by-law's own citation name | yes, except 13937 | yes | yes | not on the list |
 
-No fault records: `count` is 0 in each `results/faults/bylaw-<n>.json`.
+No fault records: `count` is 0 in every `results/faults/bylaw-<n>.json`.
 
 **Not proved:**
 
 - That the encoded words are the PDF's words. A script check compares them
-  with what `pdftotext -raw` extracts from the same file, whitespace aside, and
-  they are equal for all five. Both come from the same program, so a fault in
-  the PDF's own text layer would pass.
-- The structure. The PDFs tag nothing; sections, subdivisions and passages are
-  read from where the words sit on the page (`tools/parse_bylaw.py`). The
+  with what `pdftotext -raw` extracts from the same file, whitespace aside,
+  and they are equal for all 39. Both come from the same program, so a fault
+  in the PDF's own text layer would pass.
+- The structure. The PDFs tag nothing; sections, subdivisions and passages
+  are read from where the words sit on the page (`tools/parse_bylaw.py`). The
   parser stops on anything it does not recognise, and is tested on synthetic
-  pages, but it is trusted code.
-- The plans. Page 2 of each designation by-law is an image with no text: the
-  plan that shows the area designated. It is recorded as not read, so the
-  boundary of each area is not encoded.
+  pages, but it is trusted code. One misreading was found by hand and fixed:
+  three subparagraphs of 12655 had been cut in two mid-sentence. The script
+  results now list provisions whose words fall into several passages, for
+  review.
+- The plans. Each designation by-law designates "that portion of the city
+  outlined in black" on "the plan attached to and forming part of this
+  by-law" (13941 adds "except for the hatched portion"). The plans are images
+  (in 12654, a drawing) and are not read, so the boundary of each area is not
+  encoded.
 - Anything about meaning: amounts, dates, conditions, who must do what. Only
   where the words sit, and which provisions they cite.
 
 **Observations** (script results, not proved, `legal_review: pending`):
 
-- Section 3 of each grant by-law makes the grant "Subject to the <area>
-  Business Improvement Area Designation By-Law". No designation by-law is
-  cited by that name: 13929 and 13931 call themselves "2024 Chinatown BIA
-  Designation By-law" and "2024 Fraser Street BIA Designation By-law", and no
-  title on the City's list matches. So the encoding does not link a grant
-  by-law to its designation by-law. Robson Street's designation by-law (13631
-  on the list) was not supplied.
+- Section 3 of every grant by-law makes the grant "Subject to the <area>
+  Business Improvement Area Designation By-Law". In all 21, that name is not
+  the designation by-law's own citation name ("2024 Chinatown BIA
+  Designation By-law", for example) nor a title on the City's list. So the
+  encoding does not link a grant by-law to its designation by-law. For 16 of
+  the 21, the designation by-law of the same area is encoded; those for
+  Kerrisdale, Mount Pleasant, West Broadway and West End (2026) were not
+  supplied, and the City's list has no designation entry for Kitsilano 4th
+  Avenue.
+- The City's list gives 13937 as "2024 Point Grey Village BIA Designation
+  By law", without the hyphen; the by-law's own citation name has it. The
+  `catalogue_title` theorem states the list's title as it is.
 - The grant by-laws define "business promotion scheme" as defined in section
   455 of the Vancouver Charter. The encoded Charter has that term among the
   definitions in s. 455.
-- Two citations in each grant by-law, in 4(q), say "subsection (b)" and
-  "subsection (p)" for lettered paragraphs; they are read as paragraphs 4(b)
-  and 4(p).
+- Two citations in each grant by-law say "subsection (b)" and "subsection (p)"
+  (or "(o)") for lettered paragraphs; they are read as paragraphs.
+- 14600 replaces 14514's section 10 ("[Reserved]") with new text; 14759
+  strikes "7.6(b)" in 14606's section 7.11 and puts "7.6(d)" in its place.
+  These citations are set aside until 14514 and 14606 are encoded; then they
+  can be checked against them.
 
 ## What is proved, what is only checked
 
@@ -168,7 +186,8 @@ faithfully check:
 - `tools/parse_charter.py` — reads the Charter XML into sections, subdivisions,
   definitions and references;
 - `tools/parse_bylaw.py` — reads a by-law PDF's page geometry into sections,
-  subdivisions, passages of text, definitions and references;
+  subdivisions, passages of text, definitions and references (one layout so
+  far; see MODEL.md);
 - `tools/refs.py` — finds citations in running text and resolves relative ones
   ("subsection (2)") against the citing provision;
 - `tools/catalogue.py` — reads the City's list into `data/catalogue.csv`;
@@ -210,6 +229,7 @@ when they are known, and `-` for the URL when not:
 ```sh
 python3 tools/fetch.py add bylaw-13930.pdf - /path/to/13930.pdf --how "supplied by ..."
 python3 -I tools/parse_bylaw.py              # every registered bylaw-<n>.pdf -> data/instruments/, results/script/
+                                             # (files it stops on: results/script/bylaws-not-read.json)
 ```
 
 Then, for either:
